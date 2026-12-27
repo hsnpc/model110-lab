@@ -95,7 +95,7 @@ It knows neither targets nor an instrument.
 
 | one hop | this PC | Galaxy S24 Ultra |
 |---|---|---|
-| Mono | MONO_MS ms | not measured |
+| Mono | 1.1 to 1.6 ms | not measured |
 | Poly, preset | 1.1 to 3.2 ms | not measured |
 | Poly, Chromatic | 1.1 to 2.6 ms | 4 to 7 ms on average, at a low clock |
 

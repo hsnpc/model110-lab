@@ -21,7 +21,7 @@ def table(path):
 
 
 ORIGINALS = table(HERE / 'originals.csv')
-CATALOG = {r['id']: r for r in table(HERE / 'catalog.csv')}         # the 3,247 clips: what they are, how they were cut, and their SHA-256
+CATALOG = {r['id']: r for r in table(HERE / 'catalog.csv')}         # the 3,247 clips: what they are, how they were cut, and the SHA-256 of their samples
 
 
 def of(*folders):
@@ -117,11 +117,18 @@ def _start(x, sr, f0):
     return int((hit[0] if len(hit) else p.argmax()) * n)
 
 
+def _sounds_right(p, c):
+    """by its samples: another version of the FLAC library writes other bytes for the same sound"""
+    import soundfile as sf
+    return p.exists() and hashlib.sha256(sf.read(p, dtype='int32')[0].astype('<i4').tobytes()).hexdigest()[:16] == c['sound_sha256']
+
+
 def _clip(r):
     import numpy as np
     import soundfile as sf
-    to = paths.DERIVED / CATALOG[r['id']]['clip']
-    if to.exists() and digest(to) == CATALOG[r['id']]['clip_sha256']:
+    c = CATALOG[r['id']]
+    to = paths.DERIVED / c['clip']
+    if _sounds_right(to, c):
         return r['id'], 'there'
     with sf.SoundFile(file_of(r)) as f:
         sr = f.samplerate
@@ -131,8 +138,7 @@ def _clip(r):
     at, before = _start(x, sr, 440 * 2 ** ((int(r['midi']) - 69) / 12)), round(.5 * sr)
     clip = np.pad(x[max(0, at - before):at + round(1.2 * sr)], (max(0, before - at), 0))
     sf.write(to, clip, sr, subtype='PCM_24')
-    # another version of the FLAC library may write other bytes for the same sound
-    return r['id'], 'made' if digest(to) == CATALOG[r['id']]['clip_sha256'] else 'other bytes' if at + a == int(CATALOG[r['id']]['onset_input_sample']) else 'cut elsewhere'
+    return r['id'], 'made' if _sounds_right(to, c) else 'other than they were'
 
 
 def clips():
@@ -142,8 +148,8 @@ def clips():
         done = dict(ex.map(_clip, R, chunksize=16))
     count = collections.Counter(done.values())
     print(', '.join(f'{n} {w}' for w, n in count.items()))
-    if count['cut elsewhere']:
-        sys.exit('Some notes were cut at another place than the catalog says: ' + ' '.join([i for i, w in done.items() if w == 'cut elsewhere'][:10]))
+    if count['other than they were']:
+        sys.exit('Not the sound the catalog knows: ' + ' '.join([i for i, w in done.items() if w == 'other than they were'][:10]))
 
 
 def main(a):

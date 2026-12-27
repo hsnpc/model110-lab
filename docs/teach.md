@@ -16,7 +16,7 @@ All nets are small (two hidden layers) and are taught in plain numpy, no other l
 
 ```
 python -m lab.teach mono examples m1,m2,m3,m4,m5,m6      # seeds 101 to 106, 2 min each
-python -m lab.teach mono learn m1,m2,m3,m4,m5,m6 out.inc # LEARN_TIME
+python -m lab.teach mono learn m1,m2,m3,m4,m5,m6 out.inc # 1 to 2 min
 python -m lab.teach mono judge out.inc m1                # figures on notes that were never taught
 ```
 
@@ -24,7 +24,17 @@ python -m lab.teach mono judge out.inc m1                # figures on notes that
 
 One recorded note in four is held out. The scale in the app came from exactly these commands on 2026-12-25 (with the code of that day; `Yardstick` has changed a little since).
 
-MONO_PROOF
+Checked on 2026-12-27: these commands with today's code gave a scale as good as the one in the app. On 127,072 examples of notes that were never taught, and of made strings:
+
+| | in the app | taught again |
+|---|---|---|
+| right | 82.2 % | 82.2 % |
+| surely wrong | 2.20 % | 2.19 % |
+| first 0.1 s: right | 69.8 % | 69.8 % |
+| below 65 Hz: right | 60.0 % | 60.0 % |
+| nothing new, taken for a note | 12.0 % | 10.6 % |
+
+Played through all test sets, the new scale was equal or a hair better on the public ones, but worse on the owner's guitar (`order`: right 89.2 instead of 90.4 %, wrong 0.77 instead of 0.03 %; one situation, B3 plucked while the low E rings, 82.4 instead of 87.7 % right). Two scales taught the same way differ that much. So teach several, play all sets, and never choose by these examples alone. The scale in the app stayed.
 
 ## The nets of Poly
 
@@ -41,7 +51,7 @@ python -m lab.teach judge free later later.inc r1/t11
 
 Put the new files into a copy of the app, let **that** copy play the passages again (`--app`), teach again. Two or three rounds settle. `--from <file> --rate 0.001` goes on from existing weights instead of starting afresh.
 
-POLY_PROOF
+Checked on 2026-12-27 with one set only (t11, 126 clips): the whole chain works, from playing to an engine that listens with the new numbers. The nets of the app have a log loss of 0.106 (ear) and 0.090 (`later`) on what the free listener asks there, 0.214 and 0.205 on what the preset listener asks. `later` taught further on t11 came to 0.085. Nets taught from scratch on that one set listen, but much worse (bells: missed 72 %): all ten sets are needed.
 
 How the weights in the app came about:
 
