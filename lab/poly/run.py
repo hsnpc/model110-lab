@@ -196,8 +196,11 @@ def main(a):
         BASELINE.write_text(json.dumps(results(tags[0], usual), indent=1) + '\n', newline='\n')
         print('kept in', BASELINE)
     else:
+        names = [n for n in names if where(n)] or sys.exit('None of these sets is here.')
         play('check', names, cpp)
         now = results('check', names)
         worse = show({'baseline': {k: v for k, v in json.loads(BASELINE.read_text()).items() if k in now}, 'now': now})
-        print('\nNothing is worse than the baseline by more than 0.5.' if not worse else '\nWorse than the baseline:\n  ' + '\n  '.join(worse))
+        print(f'\nNothing is worse than the baseline by more than 0.5 in: {" ".join(names)}' if not worse else '\nWorse than the baseline:\n  ' + '\n  '.join(worse))
+        if gone := [n for n in usual if not where(n)]:
+            print(f'Not here, so not played: {" ".join(gone)}')
         sys.exit(bool(worse))
