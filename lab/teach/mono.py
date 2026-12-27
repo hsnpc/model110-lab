@@ -6,8 +6,10 @@
 
 One example: what a listener finds in one look, and up to 16 notes proposed for it, each described by 104 numbers. The scale gives every note a
 belief; belief 0 stands for "none of them". Taught is: the note that sounds (within 60 cents of the truth) before all others and before none.
+--app <folder>: the engine in that folder (a copy of the app's cpp) finds the lines, proposes and describes. After any change to Yardstick, Lines or
+FrontEnd the scale has to be taught with that very copy.
 One recorded note in four is never taught. The scale in the app came from rounds of the seeds 101 to 106 (docs/teach.md)."""
-import ctypes, json, time
+import ctypes, hashlib, json, time
 import numpy as np
 import soundfile as sf
 from concurrent.futures import ProcessPoolExecutor
@@ -53,9 +55,10 @@ def _front(i):
     return out[:a.done].copy(), a.rate
 
 
-def notes(path):
-    """all recorded notes as the engine hears them, once for all"""
-    f = ROOM / 'notes.f32'
+def notes(path, cpp):
+    """all recorded notes as the engine's FrontEnd hands them on, once for each FrontEnd"""
+    h = hashlib.sha256(b''.join((cpp / 'dsp' / n).read_bytes().replace(b'\r\n', b'\n') for n in ('front_end.cpp', 'front_end.hpp'))).hexdigest()[:8]
+    f = ROOM / f'notes.{h}.f32'
     if not f.with_suffix('.json').exists():
         ROOM.mkdir(parents=True, exist_ok=True)
         L, at = [], 0
@@ -82,7 +85,7 @@ def _feed(job):
 
 def examples(names, per=14, seed=101, strings=.35, together=.5, cpp=None, flags=()):
     path = engine.build(cpp, flags, 'feed.cc')
-    file = notes(path)
+    file = notes(path, Path(cpp or paths.CPP))
     with ProcessPoolExecutor(paths.JOBS, initializer=_start, initargs=(path,)) as ex:
         for i, name in enumerate(names):
             t0 = time.time()
@@ -170,9 +173,9 @@ def judge(net, G, X, Y, use, name):
     print(f'    {"nothing new":22}{100 * (sure > .5)[~note].mean():5.1f} % taken for a note')
 
 
-def main(a, how):
+def main(a, how, cpp=None):
     if len(a) == 2 and a[0] == 'examples':
-        examples(a[1].split(','), how.per, how.seed)
+        examples(a[1].split(','), how.per, how.seed, cpp=cpp)
     elif len(a) == 3 and a[0] == 'judge':
         judge(learn.read(a[1]), *load(a[2].split(',')), a[1])
     elif len(a) == 3 and a[0] == 'learn':
@@ -182,7 +185,7 @@ def main(a, how):
         net = teach(X, use, Y, [int(x) for x in (how.hidden or '64,32').split(',')], how.epochs or 12, rows)
         learn.write_ear(Path(a[2]), net, 'Yardstick::inputs')
         print(f'written: {a[2]} ({time.time() - t0:.0f} s)', flush=True)
-        judge(learn.read(paths.CPP / 'mono/yardstick_weights.inc'), G, X, Y, use, 'as it is in the app')
+        judge(learn.read((cpp or paths.CPP) / 'mono/yardstick_weights.inc'), G, X, Y, use, 'as it is there now')
         judge(net, G, X, Y, use, a[2])
     else:
         print(__doc__)

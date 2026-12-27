@@ -6,6 +6,7 @@
 *.mp3
 *.r12
 *.npz
+!/lab/poly/pitches.npz
 *.npy
 *.pkl
 __pycache__/

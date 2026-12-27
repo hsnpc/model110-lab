@@ -56,7 +56,7 @@ Whose recordings these are and under which terms: [lab/recordings/CREDITS.md](..
 ```
 python -m lab.mono make             # 5 min, 2.7 GB
 python -m lab.mono check
-python -m lab.poly sources          # 3 min, 0.9 GB
+python -m lab.poly sources open     # 1 min, 0.6 GB (teach: only for teaching)
 python -m lab.poly make             # 6 min, 1.2 GB
 python -m lab.poly check
 ```
@@ -77,7 +77,8 @@ for heard, centre, level, tones in e.play(x, 48000):  # mode='poly', targets=[..
 
 ## If something goes wrong
 
-- **"No room in memory for the engine"**: on Windows a process can hold only one engine. Use `play_all` for more.
-- **The engine dies without a word**: it refuses settings outside its range (a target too low or too high, for example) and stops. `lab.quick` runs it in a process of its own for that reason.
+- **"No room in memory for the engine"**: on Windows a process can hold only one engine. Use `play_all` for more. A script of your own that uses it needs `if __name__ == '__main__':` and has to be a file, not text piped into Python.
+- **`ValueError: the engine would refuse this`**: a setting outside the engine's range (hertz, sample rate, number of strings).
+- **The engine dies without a word**: a fault in the engine takes the Python process along. `lab.quick` runs it in a process of its own and says so.
 - **"... has changed where teaching looks in"**: the app's Poly code has changed and `lab/teach/hooks.py` no longer finds its places. Adapt it to the new lines.
 - numpy gets very slow beside other work: set `OPENBLAS_NUM_THREADS=1`.

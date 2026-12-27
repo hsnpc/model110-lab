@@ -17,7 +17,7 @@ State: app 0.2.1. The heaviest first within each part. "Idea" means: not tried. 
 
 | | Fault | Figures | What is known |
 |---|---|---|---|
-| C1 | **Tones with hardly any harmonics are missed**: chimes, glasses, tines, bars | `bells`: missed 23.8 %. One alone 9 %, six or more together 60 % | One or two lines are little evidence. Teaching more bells to the second stage changed nothing, to the ear a little |
+| C1 | **Tones with hardly any harmonics are missed**: chimes, glasses, tines, bars | `bells`: missed 23.8 %. In an earlier test with chimes and glasses one alone was missed 9 % of the time, six or more together 60 % | One or two lines are little evidence. Teaching more bells to the second stage changed nothing, to the ear a little |
 | C2 | **Soft tones in full chords are missed** | tones 12 to 30 dB below the loudest: 19 to 41 % missed (within 6 dB: 4 %) | By weight this is the main fault in ordinary playing |
 | C3 | **Listening begins while strings ring** | `middle`: missed 30.6 % | Better than it was, the room is no longer learned from fading sound. Very steady held tones cannot be told from a hum |
 | C4 | Two strings about 25 cents apart | false 20 per 100 at 17 to 33 cents | They are one line in a look of 0.34 s, and two tones closer than 40 cents are not allowed. The second string's harmonics then appear as octave and twelfth |

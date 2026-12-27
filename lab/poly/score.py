@@ -107,7 +107,8 @@ def nums(r):
 
 def figures(r, first=()):
     d = lambda a, b: 100 * r[a] / max(1e-9, r[b])
-    x = dict(missed=100 - d('found', 'must'), false=d('false', 'seen'), cost=100 - d('found', 'must') + d('false', 'seen'), off=d('off', 'shown'))
+    missed = max(0.0, 100 - d('found', 'must')) if r['must'] else 0.0
+    x = dict(missed=missed, false=d('false', 'seen'), cost=missed + d('false', 'seen'), off=d('off', 'shown'))
     if len(first):
         x.update(first=float(np.median(first)), late=float(np.percentile(first, 90)))
     if r['cannot']:

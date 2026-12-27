@@ -2,7 +2,7 @@
 Every scorer gives a dictionary of figures; WORSE says for each whether more of it is worse (1) or better (-1)."""
 import collections, math
 import numpy as np
-from .sets import CATALOG, OUT, hertz
+from .sets import CATALOG, OUT, SOUNDS
 
 HOP = 286 * 4 / 48000                                       # seconds
 cents = lambda a, b: 1200 * math.log2(a / b)
@@ -52,11 +52,11 @@ def native(R, J, only=None):
         if only and not only(CATALOG[i]):
             continue
         f, second, on, lasts = J[i]
-        label, x = hertz(int(CATALOG[i]['midi'])), []
+        x = []
         for t, h in z:
             t -= on
             if 0 <= t < lasts:
-                k = 0 if h <= 0 else 1 if near(h, f) or (second and near(h, f * second)) or near(h, label) else 3 if abs(cents(h, f)) < 150 else 2
+                k = 0 if h <= 0 else 1 if near(h, f) or (second and near(h, f * second)) else 2
                 x.append((t, k))
         count += 1
         n.update(k for t, k in x if t >= .15)
@@ -70,8 +70,8 @@ def native(R, J, only=None):
 def dawn(R, J):
     n, first, held = collections.Counter(), [], 0
     for i, z in R.items():
-        f = hertz(int(CATALOG[i]['midi']))
-        k = [(t, 0 if h <= 0 else 1 if near(h, f, 75) else 2) for t, h in z]
+        f, second = SOUNDS[i]
+        k = [(t, 0 if h <= 0 else 1 if near(h, f) or (second and near(h, f * second)) else 2) for t, h in z]
         n.update(q for t, q in k if t > .4)
         a = next((t for t, q in k if q == 1), None)
         first += [a] if a is not None else []
@@ -195,6 +195,7 @@ def tune(R, J):
     return dict(turning=np.nanmean(a[:, 0]), after=np.nanmean(a[:, 1]), settled=100 * a[:, 2].mean(), beats=np.median(T4), beats90=np.percentile(T4, 90))
 
 
+SCORERS = dict(native=native, dawn=dawn, strings=ringing, fresh=ringing, seq=ringing, slide=moved, legato=moved, jump=arrives, glide=arrives, over=over, tune=tune, vary=plucks, order=plucks, start1=starts)
 REGISTERS = [('C0 to B1', 0, 36), ('C2 to B3', 36, 60), ('C4 to B5', 60, 84), ('C6 to C8', 84, 128)]
 
 
@@ -213,5 +214,4 @@ def score(name, R, J):
         return {'all': plucks(R, J), **{g: plucks(z, J) for g, z in G.items()}}
     if name == 'slide':
         return {k: moved(R, J, k) for k in ('slide', 'touch12')}
-    f = dict(dawn=dawn, strings=ringing, fresh=ringing, seq=ringing, legato=moved, jump=arrives, glide=arrives, over=over, tune=tune, vary=plucks, start1=starts)[name]
-    return {'all': f(R, J)}
+    return {'all': SCORERS[name](R, J)}

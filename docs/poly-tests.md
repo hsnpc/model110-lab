@@ -4,9 +4,9 @@
 
 ## The truth
 
-The passages are laid together from single recorded notes whose pitch was measured one by one. So it is known every 20 ms which tones sound, how high, how loud, and how many of their lines stand clear of everything else. Tones 40 cents apart or less are one: they cannot be told apart, and need not be.
+The passages are laid together from single recorded notes. So it is known every 20 ms which tones sound, how high, how loud, and how many of their lines stand clear of everything else. How high each recorded note is was measured once, alone and in quiet, by the Mono engine of app 0.2.1; the readings are kept in `lab/poly/pitches.npz`, so the truth does not move when the engine changes. Notes whose reading made no sense were left out. Tones 40 cents apart or less are one: they cannot be told apart, and need not be.
 
-For real playing (`gsdev`, `gsseal`, `techseal`) the truth was measured in the sound of each string, see [poly-strums.md](poly-strums.md). No engine was ever asked for the truth.
+For real playing (`gsdev`, `gsseal`, `techseal`) the truth was measured in the sound of each string, see [poly-strums.md](poly-strums.md). No engine was asked there.
 
 ## The score
 
@@ -26,7 +26,7 @@ For real playing (`gsdev`, `gsseal`, `techseal`) the truth was measured in the s
 | `sessions` | the same mixed, 16 s each |
 | `plays` | accompaniments: chords that change. No preset fits |
 | `hands` | with pick and nail, thumps of the body, strokes on damped strings |
-| `bells` | only bells, bars, tines, glasses: tones with hardly any harmonics |
+| `bells` | only marimba, kalimba and hang: tones with hardly any harmonics. Glasses, chimes, vibraphone and mbira are in the `new_` sets |
 | `pegs` | strings turned by 25 to 700 cents, slides, whole tunings |
 | `middle` | listening begins 0.3 to 1.5 s after the first stroke |
 | `new_sums`, `new_sessions`, `new_plays` | the first three with instruments that nothing was taught with or chosen by |
@@ -34,7 +34,9 @@ For real playing (`gsdev`, `gsseal`, `techseal`) the truth was measured in the s
 | `techseal` | real chords on electric guitars, 16 (Guitar-TECHS) |
 | `ustrum` | six strums of the owner; only on the owner's computer |
 
-`passages.py` holds the recipes; its docstring names all kinds and switches. A new recipe is one line. `t1` to `t12` are the passages to teach with; their instruments never occur in the test sets.
+`passages.py` holds the recipes; its docstring names all kinds and switches. A new recipe is one line. `t1` to `t8` and `t10` to `t12` are the passages to teach with; their instruments never occur in the test sets.
+
+`python -m lab.poly clips <name> <set>` lists the clips in which most goes wrong; with the name of a clip added it prints its strokes and everything that is missed or false in it. The results lie in `DATA/poly/out/<name>/<set>.txt` (and `<name>.preset`), a line for each clip: its name, then for every hop `samples heard@centre of the look:hertz~sure/...`; `~` at the end of a tone: its pitch is not known; hertz below 0: so says the string with this target; `-`: nothing.
 
 ## Baseline (0.2.1)
 

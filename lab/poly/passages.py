@@ -6,7 +6,8 @@ A set <name>: <name>.f32 (all clips one after another, 48 kHz), .jobs (a line fo
 .json (what was done in each clip) and .npz (truth, every 20 ms, a row for each string and after them for each stranger):
 hz (0: does not sound), level (dB, alone), seen (how many of its lines stand clear of everything else in a look of a third of a second; one line
 far above everything counts as two), own (how many of those lie on no harmonic of another tone that sounds). Tones 40 cents apart or less are one.
-The same seeds give the same bytes. No engine is asked for the truth.
+The same seeds give the same bytes. How high each recorded note is was measured once, alone and in quiet, by the Mono engine of app 0.2.1, and is
+kept in pitches.npz (sources.py); the engine under test is never asked.
 
 Kinds: strum all strings | some two to four | solo one | add a softer one over ringing ones | turn a string is played again and turned while
 the others ring | damp strings stopped by the hand | room nothing is played | session 16 s of all that | play an accompaniment, chords that
@@ -75,7 +76,7 @@ def _start(r):
 
 def make_set(name, r=None, out=OUT):
     r = r or SETS[name]
-    paths.need(f"{r['sources']}/tracks.npz", 'The single notes for passages (python -m lab.poly sources)')
+    paths.need(f"{r['sources']}/tracks.npz", 'The single notes for passages (python -m lab.poly sources ' + ('teach' if r['split'] == 'teach' else 'open') + ')')
     out.mkdir(parents=True, exist_ok=True)
     todo, J, D, off = [(k, i) for k, c in r['kinds'].items() for i in range(c)], [], {}, 0
     with ProcessPoolExecutor(paths.JOBS, initializer=_start, initargs=(r,)) as ex, open(out / f'{name}.f32', 'wb') as pcm, open(out / f'{name}.jobs', 'w', newline='\n') as jobs:

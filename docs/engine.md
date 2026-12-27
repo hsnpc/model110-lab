@@ -12,20 +12,18 @@ microphone (Oboe, 48 kHz) - gain of the app - queue - Tuner::push
    Frame: what the screen is told
 ```
 
-- The gain is `applySmoothPreGainBlock` in `android_jni_bridge.cpp`: 15.5 times, giving way before the sound would clip. The tests go through the same code (`lab/engine.py` cuts it out of the app's sources).
+- The gain is `applySmoothPreGainBlock` in `android_jni_bridge.cpp`: 15.5 times for the built-in microphone and 22 times for an external device, giving way before the sound would clip. The tests use the same code with 15.5 (`lab/engine.py` cuts it out of the app's sources).
 - Sound at 44.1 kHz comes down to 14.7 kHz. Nothing above 5300 Hz is analysed.
-- One look lasts 0.34 seconds. That decides what can be told apart: two lines closer than about 3 Hz are one line in a single look.
+- One look lasts 0.34 seconds. That decides what can be told apart in a single look: two lines closer than 4 Hz are one, and only from about 6 Hz on they are surely two.
 - Everything that listens knows hertz only. **Note names, presets and A4 come in after the listening.** Mono keeps this rule exactly: with another A4 its frequencies are the same to the last digit.
 
-## Parts that both modes use
+Both modes use `dsp/front_end`, and `dsp/strikes`, which finds **strikes**: every 5 ms it looks at the energy in 8 bands and measures how much all of them rose together (mean of the logarithms). Above 0.20 it may be a strike, above 1.00 it is surely a pluck. A strike is known about 40 ms after it began. From `mono/yardstick` Poly takes only small tools (`RealFft`, `noiseOf`, `orderOf`, `placeOf`).
 
-| Part | What it does |
-|---|---|
-| `dsp/strikes` | finds **strikes**: every 5 ms it looks at the energy in 8 bands and measures how much all of them rose together (mean of the logarithms). Above 0.20 it may be a strike, above 1.00 it is surely a pluck |
-| `Lines`, `noiseOf` in `mono/yardstick` | pick the clear lines of a spectrum, and note for each how much of it was not there a moment ago (`novel`) |
-| `Yardstick` in `mono/yardstick` | the **scale**: says in one number how well a note explains these lines |
+## The scale of Mono
 
-The scale is the heart of it. For a note in question it writes down 104 numbers: how loud each harmonic is, how far beside its place, how new, whether lines lie between the harmonics, and so on. All of them are **relative to that note**, so every pitch is measured alike. A small net (104-64-32-1, 8,833 numbers) turns them into log odds between "this note" and "no such note". It was taught with recordings (teach.md).
+`Lines` picks the clear lines of a spectrum and notes for each how much of it was not there a moment ago (`novel`). `Yardstick`, the **scale**, says in one number how well a note explains these lines.
+
+It is the heart of Mono. For a note in question it writes down 104 numbers: how loud each harmonic is, how far beside its place, how new, whether lines lie between the harmonics, and so on. All of them are **relative to that note**, so every pitch is measured alike. A small net (104-64-32-1, 8,833 numbers) turns them into log odds between "this note" and "no such note". It was taught with recordings (teach.md).
 
 ## Mono
 

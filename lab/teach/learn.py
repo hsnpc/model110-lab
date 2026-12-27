@@ -5,6 +5,9 @@
     python -m lab.teach free later <round/set,...> <out.inc> [--epochs 6] [--hidden 32,16] [--from <weights.inc> --rate 0.001]
     python -m lab.teach preset ear|later ...                                                 the same for the engine of presets
     python -m lab.teach judge <free|preset> <ear|later> <weights.inc> <round/set,...>        log loss on passages it was not taught with
+    python -m lab.teach mono ...                                                             the scale of Mono, see `python -m lab.teach mono`
+
+--app <folder>: with the engine in that folder (a copy of the app's cpp), for playing and for comparing.
 
 ear: is there a tone here, beside the others that are already accepted? (one look)     later: does it sound now, after all that was heard so far?
 trusted (taught together with later): is its pitch right within 10 cents?
@@ -219,15 +222,15 @@ def gather(engine, stage, names, nth=2):
     return X, Y, np.concatenate(E), np.concatenate(G), w / w.mean()
 
 
-def teach(engine, stage, names, out, epochs, hidden, start=None, rate=None):
+def teach(engine, stage, names, out, epochs, hidden, start=None, rate=None, cpp=None):
     X, Y, E, G, w = gather(engine, stage, names)
     held = G % 10 == 3
     print(f'{len(X)} answers, {X.shape[1]} inputs, {100 * np.average(Y, weights=w):.0f} % yes')
     if stage == 'ear':
-        tell('as it is in the app', run(read(paths.CPP / FILES[engine, stage]), X[held], 200), Y[held], w[held])
+        tell('as it is there now', run(read((cpp or paths.CPP) / FILES[engine, stage]), X[held], 200), Y[held], w[held])
         write_ear(out, fit(X, 200, Y, w, held, hidden or [64, 32], epochs or 4, 'ear', rate or 3e-3, 1024, start and read(start)), 'Ear::inputs - Ear::rivals' if engine == 'preset' else 'Ear::inputs')
     else:
-        tell('as it is in the app', run(read(paths.CPP / FILES[engine, stage], 'later'), X[held], 80), Y[held], w[held])
+        tell('as it is there now', run(read((cpp or paths.CPP) / FILES[engine, stage], 'later'), X[held], 80), Y[held], w[held])
         a = fit(X, 80, Y, w, held, hidden or [32, 16], epochs or 6, 'later', rate or 4e-3, 2048, start and read(start, 'later'))
         k = (Y == 1) & ((E < 8) | (E > 10))
         t = fit(X[k], 80, (E[k] < 9).astype(np.float32), w[k], held[k], [16, 8], epochs or 6, 'trusted', rate or 4e-3, 2048, start and read(start, 'trusted'))

@@ -22,7 +22,10 @@ def run(script, *a, **env):
 
 
 def main(a):
-    if a == ['fetch']:
+    if a and a != ['fetch']:
+        print(__doc__)
+        return
+    if a:
         for record, file, out, want in PARTS:
             run('fetch_part.py', 'get', file, out, HERE / 'lists' / want, RECORD=record)
         return

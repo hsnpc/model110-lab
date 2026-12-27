@@ -1,6 +1,8 @@
 """python -m lab.mono make [set ...]              makes the public test sets (about five minutes, 2.7 GB in DATA)
 python -m lab.mono play <tag> [set ...] [--app <repository or cpp folder>]    plays them with an engine, results under this name
-python -m lab.mono score <tag> [<tag> ...] [set ...]                          figures side by side
+python -m lab.mono score <tag> [<tag> ...] [set ...]                          figures side by side; `baseline` is a tag too
+python -m lab.mono clips <tag> [<tag>] <set> [<clip>]                         the clips in which most goes wrong, or that differ most between
+                                                                              two results; or one clip over time
 python -m lab.mono check [set ...] [--app ...]                                plays today's app and sets it against baseline/mono.json
 python -m lab.mono keep <tag>                                                 makes these results the new baseline/mono.json"""
 import json, sys, time
@@ -38,7 +40,8 @@ def play(tag, names, cpp=None):
         print(f'{name}: {len(jobs)} clips, {sound:.0f} s of sound in {time.time() - t0:.0f} s, {1000 * cpu / hops:.2f} ms of processor time a hop', flush=True)
 
 
-def results(tag, name):
+def read(tag, name):
+    """what was shown, {clip: [(second, hertz or 0), ...]}, and what really sounded"""
     p, home = RESULTS / tag / f'{name}.txt', where(name)
     if not p.exists() or not home:
         return None
@@ -47,7 +50,50 @@ def results(tag, name):
     for l in open(p):
         id, *z = l.split()
         R[id] = [(int(a) / rate[id], float(b)) for a, b in (q.split(':') for q in z)]
-    return S.score(name, R, json.loads((home / f'{name}.json').read_text()))
+    return R, json.loads((home / f'{name}.json').read_text())
+
+
+def results(tag, name):
+    if tag == 'baseline':
+        return json.loads(BASELINE.read_text()).get(name)
+    got = read(tag, name)
+    return got and S.score(name, *got)
+
+
+def clips(tags, name, one=None):
+    got = [read(t, name) for t in tags]
+    if not all(got):
+        sys.exit(f'{name} has not been played as ' + ' and '.join(t for t, g in zip(tags, got) if not g))
+    truth = got[0][1]
+    if one:
+        print('truth:', truth[one] if isinstance(truth, dict) else next(m for m in truth if m['id'] == one))
+        for t, (R, _) in zip(tags, got):
+            print(f'{t}, seconds: Hz')
+            z, a = R[one], 0
+            for i in range(1, len(z) + 1):          # stretches in which it stays within 10 cents
+                if i == len(z) or (z[i][1] > 0) != (z[a][1] > 0) or (z[i][1] > 0 and abs(S.cents(z[i][1], z[a][1])) > 10):
+                    print(f'    {z[a][0]:7.3f} to {z[i - 1][0]:7.3f}   ' + (f'{z[a][1]:9.2f}' if z[a][1] > 0 else '        -'))
+                    a = i
+        return
+    if name == 'tune':
+        sys.exit('The figures of this set make no sense for a single clip; name one to see it over time.')
+    rows = []
+    for i in got[0][0]:
+        try:
+            f = [S.SCORERS[name]({i: R[i]}, J) for R, J in got]
+        except ZeroDivisionError:                   # a clip that is not scored
+            continue
+        bad = [_bad(q) for q in f]
+        rows.append((abs(bad[0] - bad[-1]) if len(f) > 1 else bad[0], i, f))
+    text = lambda x: '-' if x is None else f'{x:.0f}'
+    print(f'{"":44}' + ''.join(f'{k:>{6 + 6 * len(f)}}' for k in rows[0][2][0]) + (f'     {tags[0]} > {tags[1]}' if len(tags) > 1 else ''))
+    for _, i, f in sorted(rows, key=lambda q: -q[0])[:30]:
+        print(f'{i[:43]:44}' + ''.join(f'{" > ".join(text(q[k]) for q in f):>{6 + 6 * len(f)}}' for k in f[0]))
+
+
+def _bad(q):
+    """one number to sort clips by; what lasts counts more"""
+    return sum(S.WORSE[k] * (v or 0) * (5 if k in ('held', 'never', 'off') else 1) for k, v in q.items() if S.UNIT.get(k) != 'ms' or k == 'arrives')
 
 
 def show(columns, names):
@@ -75,7 +121,8 @@ def show(columns, names):
 
 
 def main(a):
-    if not a or a[0] not in ('make', 'play', 'score', 'check', 'keep'):
+    what = a[0] if a else ''
+    if what not in ('make', 'play', 'score', 'clips', 'check', 'keep'):
         print(__doc__)
         return
     cpp = None
@@ -83,14 +130,28 @@ def main(a):
         i = a.index('--app')
         cpp = Path(a[i + 1])
         cpp = cpp / 'app/src/main/cpp' if (cpp / 'app').exists() else cpp
+        paths.need(cpp / 'tuner.hpp', 'An engine')
         del a[i:i + 2]
-    what, rest = a[0], a[1:]
-    names = [x for x in rest if x in ALL] or ALL
-    tags = [x for x in rest if x not in ALL]
+    names, tags = [x for x in a[1:] if x in ALL], [x for x in a[1:] if x not in ALL]
+    if what in ('make', 'check') and tags:
+        sys.exit(f'No such set: {" ".join(tags)}. There are: {" ".join(ALL)}')
+    if what in ('play', 'keep') and len(tags) != 1:
+        sys.exit(f'One name for the results is needed (and sets, if not all: {" ".join(ALL)}), not: {" ".join(tags) or "none"}')
+    if what == 'score':
+        for t in tags:
+            if t != 'baseline' and not (RESULTS / t).exists():
+                sys.exit(f'{t} is neither a set nor a result. Results: baseline {" ".join(sorted(p.name for p in RESULTS.glob("*")))}')
+    if what == 'clips':
+        played = [t for t in tags if (RESULTS / t).exists()]
+        if len(names) != 1 or not 1 <= len(played) <= 2 or len(tags) - len(played) > 1:
+            sys.exit('python -m lab.mono clips <tag> [<tag>] <set> [<clip>]')
+        clips(played, names[0], next((t for t in tags if t not in played), None))
+        return
+    names = names or ALL
     if what == 'make':
         done = set()
-        for n in ([x for x in rest if x in sets.SETS] or sets.SETS):
-            if sets.SETS[n] not in done:
+        for n in sets.SETS:
+            if n in names and sets.SETS[n] not in done:
                 done.add(sets.SETS[n])
                 sets.SETS[n]()
     elif what == 'play':

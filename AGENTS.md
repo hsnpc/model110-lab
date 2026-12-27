@@ -35,9 +35,9 @@ Privacy and permission:
 
 ## How to change the engine
 
-1. **See in figures what is wrong.** The results of the current app are in `baseline/`. Go down to the single sounds in which it fails.
+1. **See in figures what is wrong.** The results of the current app are in `baseline/`. Then go down to the single sounds in which it fails: `python -m lab.mono clips check native` lists them, and with the name of a clip added it shows what stood there over time (`lab.poly clips` does the same).
 2. **Find the cause.** Look into tried.md whether the idea has been tried.
-3. **Work on a copy.** Copy `../model110/app/src/main/cpp` to another folder, change it there, and add `--app <that folder>` to every command.
+3. **Work on a copy.** Copy `../model110/app/src/main/cpp` to another folder, change it there, and add `--app <that folder>` to every command that plays or teaches.
 4. **Quick check:** `python -m lab.quick --app <folder>`, a minute.
 5. **All tests**, see below. After a change to Mono test Poly as well, and the other way round: both use `dsp/` and `mono/yardstick.*`.
 6. **Report:** what is better, what is worse, what stayed, how many lines more or fewer, and which values you chose by looking at these very results.
@@ -45,17 +45,18 @@ Privacy and permission:
 
 ## Commands
 
-Run them in the folder of this repository. Without arguments each one explains itself.
+Run them in the folder of this repository. Without arguments each one explains itself, except `lab.quick`, which simply runs.
 
 | Command | What it does | Time on a PC with 4 cores |
 |---|---|---|
 | `python -m lab.quick` | basic check, no recordings needed | 1 min |
 | `python -m lab.recordings fetch` / `check` / `clips` | get the public recordings / check them / cut them into 3,247 notes | 4.8 GB / 1 min / 1 min |
 | `python -m lab.mono make` | makes the test sounds for Mono | 5 min |
-| `python -m lab.mono check` | plays the current app and compares it with the baseline | 7 min |
+| `python -m lab.mono check` | plays the current app and compares it with the baseline | 8 min |
 | `python -m lab.poly sources`, then `make` | makes the test sounds for Poly | 10 min |
-| `python -m lab.poly check` | plays the current app and compares it with the baseline | 10 min |
-| `python -m lab.mono play <name> --app <folder>`, then `score now <name>` | plays another version, shows both side by side | 7 min |
+| `python -m lab.poly check` | plays the current app and compares it with the baseline | 9 min |
+| `python -m lab.mono play <name> --app <folder>`, then `score baseline <name>` | plays another version, shows both side by side | 8 min |
+| `python -m lab.mono clips <name> <set> [<clip>]` | the clips in which most goes wrong; one clip over time | seconds |
 | `python -m lab.teach ...` | teaches the learned numbers again | see teach.md |
 
 `check` lists what is worse than the baseline and then ends with code 1. **Being equal to the baseline is not the goal.** An engine that names more of what really sounded has to give other figures. But you must be able to say what changed, and why.
