@@ -1,0 +1,106 @@
+# How the engine listens today
+
+This describes app 0.2.1. The sources are in the app's repository under `app/src/main/cpp`; all file names below start there. The head of every class says the same in fewer words. Where this text and the code disagree, the code is right.
+
+## The way of the sound
+
+```
+microphone (Oboe, 48 kHz) - gain of the app - queue - Tuner::push
+   FrontEnd: down to 12 kHz, into a ring that holds 1.4 seconds; one hop every 23.8 ms (42 a second)
+        Mono: Listener (which note?) -> PitchMeter (how high?) -> name
+        Poly: Chorus if there is a preset, Crowd in Chromatic
+   Frame: what the screen is told
+```
+
+- The gain is `applySmoothPreGainBlock` in `android_jni_bridge.cpp`: 15.5 times, giving way before the sound would clip. The tests go through the same code (`lab/engine.py` cuts it out of the app's sources).
+- Sound at 44.1 kHz comes down to 14.7 kHz. Nothing above 5300 Hz is analysed.
+- One look lasts 0.34 seconds. That decides what can be told apart: two lines closer than about 3 Hz are one line in a single look.
+- Everything that listens knows hertz only. **Note names, presets and A4 come in after the listening.** Mono keeps this rule exactly: with another A4 its frequencies are the same to the last digit.
+
+## Parts that both modes use
+
+| Part | What it does |
+|---|---|
+| `dsp/strikes` | finds **strikes**: every 5 ms it looks at the energy in 8 bands and measures how much all of them rose together (mean of the logarithms). Above 0.20 it may be a strike, above 1.00 it is surely a pluck |
+| `Lines`, `noiseOf` in `mono/yardstick` | pick the clear lines of a spectrum, and note for each how much of it was not there a moment ago (`novel`) |
+| `Yardstick` in `mono/yardstick` | the **scale**: says in one number how well a note explains these lines |
+
+The scale is the heart of it. For a note in question it writes down 104 numbers: how loud each harmonic is, how far beside its place, how new, whether lines lie between the harmonics, and so on. All of them are **relative to that note**, so every pitch is measured alike. A small net (104-64-32-1, 8,833 numbers) turns them into log odds between "this note" and "no such note". It was taught with recordings (teach.md).
+
+## Mono
+
+`mono/listener` is the **one place that decides which note sounds**. Three principles:
+
+1. **A note begins with sound that is new.** The noise of the room and strings that still ring are no news, however loud they are. What was there just before the strike is taken off.
+2. **It is shown as soon as the new sound speaks clearly enough for it.** Everything heard afterwards keeps counting for or against it.
+3. **It lasts as long as its own harmonics are heard.**
+
+A note can appear or change in three ways:
+
+| Function | When | How sure it has to be |
+|---|---|---|
+| `answer` | after a strike: from 80 ms after it, for at most 0.7 s | 0.70 |
+| `live` | a shown note is replaced by a better one | 0.60, and ahead by 1.0 in log odds |
+| `creep` | sound that comes without a strike (winds, bows) and was not there in the last 1.3 s | 0.80; with noise blocking "strong" this way is closed while nothing is shown |
+
+- A string that is struck again may not look like new sound. `PitchMeter::wentOn` follows its phases through the strike and tells how probably it simply went on ringing.
+- Whether a note is over is decided by `remains`, which takes 12 harmonics together. Eight hops (0.19 s) with nothing left end it.
+- The gate counts **only for the beginning of a note**. A note that is shown is not cut off when it gets much softer.
+
+`mono/pitch_meter` measures how high the note is, nothing else.
+
+- It looks at the last 80 ms (4 periods for low notes) and measures the momentary frequency of up to 24 harmonics.
+- Three opinions are followed side by side, "it rests", "it is being tuned" and "it is suddenly somewhere else", and mixed by how likely they are. So the reading is steady at rest and quick while a peg is turned.
+- **Valleys of beats:** the fainter a harmonic is beside its own best, the less it is believed (`faint` in `doubt`). That is why a frequency that jumps in the valley is not taken for tuning. It is not a condition of its own.
+- It also learns how far every harmonic stands beside its place (stiffness of the string, and habits of its own).
+
+`MonoEngine::name` puts the name on last: the nearest semitone, the nearest string of a preset, or the string the user has locked. Between two names it changes only after 56 % of the way.
+
+Size: `mono` and `dsp` together have 1,295 lines and 107 `if`. The engine before it (0.1.1-dev18) had 14,002 and 2,186.
+
+## Poly: what both listeners share
+
+Up to 72 lines are picked from one look (`Score`). Tones are accepted one after another: the most believable first, then the next one is asked **beside those already accepted**. That is how the harmonics of one tone are kept from posing as another tone.
+
+Whether a tone sounds is answered by two things together:
+
+- `Ear`: a small net. It sees for every harmonic how loud it is, how loud the other tones are likely to be at that place, how far off, how new, and more.
+- `Evidence`: physics, nothing learned. One walk up the spectrum that measures how much better the sound is explained with this tone than without it. The pitch comes from here too.
+
+Then **many looks are put together.** A second net (`later`) says whether the tone sounds now, a third (`trusted`) whether its pitch is right within 10 cents. If the pitch cannot be trusted, the tone is `unmeasured`: it sounds, but how high is not known.
+
+The second stage is **not told what was shown.** Otherwise it hears itself and believes it: false tones went from 1.8 to 7.3 % when it was told.
+
+## Poly with a preset: `poly/chorus`
+
+- For every string it searches within 120 cents of the target, but never beyond half way to the next string.
+- Up to three likely places a string and the ideas already followed are candidates. After the first choice all strings are asked twice more.
+- Strings with nearly the same target (within 15 cents) are one voice. Which of them sounds cannot be heard, so all are shown as `ambiguous`.
+- Learned numbers: `ear_weights.inc` (124 inputs, 10,113 numbers), `chorus_weights.inc` (1,410).
+
+## Poly in Chromatic: `poly/crowd`
+
+It knows neither targets nor an instrument.
+
+- Every clear line may be harmonic 1 to 12 of some tone; that gives the candidates, from 25 to 4400 Hz.
+- It begins with the tones accepted a moment ago. A tone that is half believed is followed (up to 40 of them), shown when it is sure enough (log odds 2.5) and hidden below -0.25.
+- **It remembers places.** Where a tone was surely heard, one is more likely to sound again. Places are kept in hertz, not as note names, and move along when the string is tuned. But three looks without a single line of its own end a tone, whatever is remembered. Without this rule a ghost stays at the old place while a peg is turned.
+- **It learns the room.** Only what stays as loud as it is while nothing is shown is taken for the room and taken off. What fades or swells is not the room.
+- At most 8 tones reach the screen. Two tones closer than 40 cents count as one.
+- Learned numbers: `crowd_ear_weights.inc` (128 inputs, 10,369 numbers), `crowd_weights.inc` (1,842).
+
+`chorus.cpp` and `crowd.cpp` hold 119 lines that are the same. Making one listener of the two is still to be done (open.md).
+
+## Time it takes
+
+| one hop | this PC | Galaxy S24 Ultra |
+|---|---|---|
+| Mono | MONO_MS ms | not measured |
+| Poly, preset | 1.1 to 3.2 ms | not measured |
+| Poly, Chromatic | 1.1 to 2.6 ms | 4 to 7 ms on average, at a low clock |
+
+A hop has 23.8 ms. How long the slowest hop takes on a phone has not been measured yet.
+
+## Settings that do nothing
+
+`InputProfile` and `ResponseMode` are read from saved settings and used by neither mode. They are left over from the old engine.

@@ -1,0 +1,14 @@
+# sound, results and builds stay outside of git
+*.f32
+*.wav
+*.flac
+*.m4a
+*.mp3
+*.r12
+*.npz
+*.npy
+*.pkl
+__pycache__/
+/lab.toml
+/.venv/
+.DS_Store

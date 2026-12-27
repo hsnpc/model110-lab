@@ -1,0 +1,9 @@
+# Copy to lab.toml and change what lies elsewhere. Relative paths begin at this folder.
+app = "../model110"             # the app's repository; its engine is what is tested
+audio = "../audio"              # recordings: src/ (public originals), derived/ (clips made of them)
+data = "../audio/lab"           # test sets, builds, results
+poly = "../audio/derived/poly2" # passages for Poly without strings
+private = "../audio/mine"       # the owner's recordings; leave it if you do not have them
+# ndk = "D:/Android/Sdk/ndk/28.2.13676358"   # Windows only; found by itself in most cases
+# cxx = "g++"                                # Linux and macOS: another compiler than c++
+# jobs = 3
