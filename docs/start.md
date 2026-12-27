@@ -20,7 +20,7 @@ somewhere/
 - Python 3.11 or later, `pip install -r requirements.txt`
 - Something that compiles the engine:
   - **Windows:** the Android NDK that the app is built with, no other compiler. It is found by itself in the usual SDK folders (`ANDROID_HOME`, `D:/Android/Sdk`, `%LOCALAPPDATA%/Android/Sdk`). If not, write `ndk = "..."` into `lab.toml`.
-  - **Linux, macOS:** `c++`, that is GCC or Clang.
+  - **Linux, macOS:** `c++`, that is GCC or Clang. This form compiles without a warning (Clang 19, x86-64), but nobody has run it on such a system yet. Begin with `lab.quick` and compare one small set with the baseline.
 
 On Windows the NDK makes machine code that Python lays into memory and calls. It is the same compiler and the same math library as in the app on the phone, and its results were equal to those of the Android emulator to the last digit (546 clips compared), many times faster. When the app's sources change, the engine is built anew by itself.
 
@@ -46,7 +46,7 @@ Real guitar playing is used for testing Poly only and is fetched separately (abo
 
 ```
 python -m lab.poly.strums.build fetch
-python -m lab.poly.strums.build     # makes sound and truth, about 15 minutes
+python -m lab.poly.strums.build     # makes sound and truth, about 12 minutes
 ```
 
 Whose recordings these are and under which terms: [lab/recordings/CREDITS.md](../lab/recordings/CREDITS.md).
@@ -56,8 +56,8 @@ Whose recordings these are and under which terms: [lab/recordings/CREDITS.md](..
 ```
 python -m lab.mono make             # 5 min, 2.7 GB
 python -m lab.mono check
-python -m lab.poly sources          # 2 min, 2 GB
-python -m lab.poly make             # 20 min, 1 GB
+python -m lab.poly sources          # 3 min, 0.9 GB
+python -m lab.poly make             # 6 min, 1.2 GB
 python -m lab.poly check
 ```
 

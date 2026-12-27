@@ -54,4 +54,4 @@ In bold: the two things the old engine did better. Its other figures are in `bas
 - One note in four (812) was never used to teach the scale (`never taught`). If that figure falls behind the total, the scale has learned by heart.
 - The truth was measured from the sound. The label of a recording and its real pitch can differ, and no instrument is assumed to be at A4 = 440 Hz.
 - Do not judge listening by a screen recording made on the same phone. While the screen is recorded, the app gets a weaker microphone signal.
-- A note shown before the first pluck (`before` in `start1`) is the noise of the room taken for a note. In the owner's room it was a dehumidifier, shown as C1.
+- A note shown before the first pluck (`before` in `start1`) is the noise of the room taken for a note. In one room it was a dehumidifier, shown as C1.

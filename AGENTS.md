@@ -50,10 +50,10 @@ Run them in the folder of this repository. Without arguments each one explains i
 | Command | What it does | Time on a PC with 4 cores |
 |---|---|---|
 | `python -m lab.quick` | basic check, no recordings needed | 1 min |
-| `python -m lab.recordings fetch` / `check` / `clips` | get the public recordings / check them / cut them into 3,247 notes | 4.8 GB / 1 min / 5 min |
+| `python -m lab.recordings fetch` / `check` / `clips` | get the public recordings / check them / cut them into 3,247 notes | 4.8 GB / 1 min / 1 min |
 | `python -m lab.mono make` | makes the test sounds for Mono | 5 min |
 | `python -m lab.mono check` | plays the current app and compares it with the baseline | 7 min |
-| `python -m lab.poly sources`, then `make` | makes the test sounds for Poly | 20 min |
+| `python -m lab.poly sources`, then `make` | makes the test sounds for Poly | 10 min |
 | `python -m lab.poly check` | plays the current app and compares it with the baseline | 10 min |
 | `python -m lab.mono play <name> --app <folder>`, then `score now <name>` | plays another version, shows both side by side | 7 min |
 | `python -m lab.teach ...` | teaches the learned numbers again | see teach.md |

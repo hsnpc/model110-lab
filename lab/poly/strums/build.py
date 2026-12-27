@@ -1,7 +1,7 @@
 """Real strums with measured truth: gsdev and gsseal (GuitarSet, 60 accompaniments on an acoustic guitar) and techseal (Guitar-TECHS, 16 recordings of chords).
 
     python -m lab.poly.strums.build fetch      downloads what is needed from Zenodo (about 0.85 GB; both sets CC BY 4.0) to SRC/guitarset, SRC/guitartechs
-    python -m lab.poly.strums.build            sound and truth into POLY (a quarter of an hour on four cores; what is done is not done again)
+    python -m lab.poly.strums.build            sound and truth into POLY (12 minutes on four cores; what is done is not done again)
 
 How the truth was measured and how good it is: docs/poly-strums.md. No engine is asked for it."""
 import os, subprocess, sys

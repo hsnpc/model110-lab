@@ -42,7 +42,7 @@ An ear taught on still chords knows nothing of what it will be asked while liste
 
 ```
 python -m lab.poly sources teach                          # single notes to teach with
-python -m lab.poly make t1 t2 t4 t5 t6 t7 t8 t10 t11 t12  # long: about an hour
+python -m lab.poly make t1 t2 t4 t5 t6 t7 t8 t10 t11 t12  # 15 to 20 min
 python -m lab.teach play r1 free t1,t2,...                # round r1; or: preset
 python -m lab.teach free ear   r1/t1,r1/t2,... ear.inc
 python -m lab.teach free later r1/t1,r1/t2,... later.inc
