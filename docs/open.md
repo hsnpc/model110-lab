@@ -7,11 +7,18 @@ State: app 0.2.1. The heaviest first within each part. "Idea" means: not tried. 
 | | Fault | Figures | What is known |
 |---|---|---|---|
 | M1 | **The lowest octave starts an octave or a twelfth too high**, for 0.1 to 0.3 s | `native`, C0 to B1: a wrong note for 0.1 s or more in 8.6 % (the old engine: 2.9) | Orchestral basses and cellos, above all bowed sections. Bass guitar, guitar and piano do not. In so short a look the harmonics of a low note are not apart yet. Teaching the scale again with more low notes did not help. Idea: let the answer wait until enough periods of the proposed note have been heard, for every pitch by the same rule |
-| M2 | High notes appear a little late | `native`, C6 to C8: 95 ms (71) | The first look after a strike lasts 80 ms for every pitch (`least_` in the listener). Idea: a shorter first look where the lines already stand clear |
+| M2 | High notes appear a little late | `native`, C6 to C8: 95 ms (71) | The first look after a strike lasts 80 ms for every pitch (`least_` in the listener). **A remedy exists as a patch, see below** |
 | M3 | A soft high note over a loud low one that rings on is never shown | `over`: 31 % never, shown 59 % of the time | Its lines lie on or near harmonics of the low note |
 | M4 | A note that sounds already when the app is opened | `dawn`: 14 % blank | Without a past, a hum is as new as a note. Only sound that is nearly all tone is believed (`onlyTone`) |
 | M5 | A finger laid on the 12th fret without a pluck is not noticed | `slide`, `touch12`: the new note is shown in 22 %, after 0.85 s | What is left are harmonics that were there before. Nothing new, so nothing begins |
 | M6 | A quiet string goes blank while it still rings | the owner's guitar: blank 10.8 % of the time | Mostly after the tone has sunk into the noise of the room |
+
+**The patch for M2**, [ideas/m2-short-first-look.diff](ideas/m2-short-first-look.diff), made on 2026-12-27, not in the app (`patch -p1` inside a copy of `cpp`, 14 lines more, 6 fewer). A look of 55 to 80 ms may answer already if it holds at least 40 periods of the note and is surer than usual (0.90 instead of 0.70). Such a look counts for itself, because looks of different length do not add up.
+
+- Better: C6 to C8 first shown after 72 instead of 95 ms; `touch12` 33 instead of 22 % noticed; `jump` 3 ms sooner.
+- Worse: 2 of 3,247 notes more with a wrong note for 0.1 s (a clarinet and a recorder), 1 of 168 in `glide`, the slowest tenth of `legato` 11 ms later. All other sets, the owner's among them, are the same.
+- 0.90 was chosen after seeing the mistakes with 0.70 on these same notes, so expect a little less on new sound. `strings`, `fresh` and `seq` say nothing about it: they hold no note above 440 Hz.
+- What to know if you go on: the scale was never taught with looks below 55 ms; `least_` is also the length that `wentOn` listens to; a strike is known only 40 ms after it began, and answers come in hops of 24 ms, so nothing smaller than a hop can be won.
 
 ## Poly in Chromatic
 
