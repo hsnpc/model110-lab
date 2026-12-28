@@ -1,6 +1,6 @@
 # How the engine listens today
 
-This describes app 0.2.1. The sources are in the app's repository under `app/src/main/cpp`; all file names below start there. The head of every class says the same in fewer words. Where this text and the code disagree, the code is right.
+This describes app 0.3.0; where it changed since 0.2.1, the text says from which test build on. The sources are in the app's repository under `app/src/main/cpp`; all file names below start there. The head of every class says the same in fewer words. Where this text and the code disagree, the code is right.
 
 ## The way of the sound
 
@@ -81,11 +81,12 @@ The second stage is **not told what was shown.** Otherwise it hears itself and b
 It knows neither targets nor an instrument.
 
 - Every clear line may be harmonic 1 to 12 of some tone; that gives the candidates, from 25 to 4400 Hz.
-- It begins with the tones accepted a moment ago. A tone that is half believed is followed (up to 40 of them), shown when it is sure enough (log odds 2.5) and hidden below -0.25.
-- **It remembers places.** Where a tone was surely heard, one is more likely to sound again. Places are kept in hertz, not as note names, and move along when the string is tuned. But three looks without a single line of its own end a tone, whatever is remembered. Without this rule a ghost stays at the old place while a peg is turned.
-- **It learns the room.** Only what stays as loud as it is while nothing is shown is taken for the room and taken off. What fades or swells is not the room.
+- It begins with the tones accepted a moment ago. A tone that is half believed is followed (up to 40 of them), shown when it is sure enough (log odds 2.5, from 0.2.2-dev1 on 2.25) and hidden below -0.25 (-0.5).
+- **It remembers places.** Where a tone was surely heard, one is more likely to sound again. Places are kept in hertz, not as note names, and move along when the string is tuned. (From 0.2.2-dev1 on a place is worth 0 to 1 and half of that after 10 s; the second stage is told what this place is worth and the sum of all.) But three looks without a single line of its own end a tone, whatever is remembered. Without this rule a ghost stays at the old place while a peg is turned.
+- **It learns the room.** Only what stays as loud as it is while nothing is shown is taken for the room and taken off. What fades or swells is not the room. (From 0.2.2-dev1 on lines that are known stay known while they are still there: a hum wavers. Three seconds of quiet are needed to learn it; from dev2 on one second will do once something was played, because the breaks of a player are no longer.)
+- **From 0.2.2-dev2 on it hears that a string was stopped** from the mean loudness of the first eight harmonics beside its own best (`Tone::whole`). A hand takes them all at once, while the strongest line alone may be another string's as well.
 - At most 8 tones reach the screen. Two tones closer than 40 cents count as one.
-- Learned numbers: `crowd_ear_weights.inc` (128 inputs, 10,369 numbers), `crowd_weights.inc` (1,842).
+- Learned numbers: `crowd_ear_weights.inc` (128 inputs, 10,369 numbers; from 0.2.2-dev3 on 17,089), `crowd_weights.inc` (1,842; 7,650).
 
 `chorus.cpp` and `crowd.cpp` hold 119 lines that are the same. Making one listener of the two is still to be done (open.md).
 
@@ -97,7 +98,7 @@ It knows neither targets nor an instrument.
 | Poly, preset | 1.1 to 3.2 ms | not measured |
 | Poly, Chromatic | 1.1 to 2.6 ms | 4 to 7 ms on average, at a low clock |
 
-A hop has 23.8 ms. How long the slowest hop takes on a phone has not been measured yet.
+A hop has 23.8 ms. On a tablet (Xiaomi 25099RP13G, 2026-12-28) Poly in Chromatic took 2.4 ms a hop with up to eight tones, 99 of 100 hops under 7.0, the slowest 10.2, and gave the same numbers as on the PC in all of 6,713 hops.
 
 ## Settings that do nothing
 

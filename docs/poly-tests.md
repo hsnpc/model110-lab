@@ -29,7 +29,9 @@ For real playing (`gsdev`, `gsseal`, `techseal`) the truth was measured in the s
 | `bells` | only marimba, kalimba and hang: tones with hardly any harmonics. Glasses, chimes, vibraphone and mbira are in the `new_` sets |
 | `pegs` | strings turned by 25 to 700 cents, slides, whole tunings |
 | `middle` | listening begins 0.3 to 1.5 s after the first stroke |
-| `new_sums`, `new_sessions`, `new_plays` | the first three with instruments that nothing was taught with or chosen by |
+| `new_sums`, `new_sessions`, `new_plays` | the first three with instruments that nothing was taught with. Until 0.2.2-dev1 nothing was chosen by them either; the second stages of dev2 and dev3 were chosen with `new_plays` among the sets |
+| `stopped`, `tuned` | since 0.2.2-dev2, not yet in the baseline: the hand stops some strings and others ring on; all strings within 1.5 cents of where they belong |
+| `picked`, `new_picked` | since 0.3.0: strings plucked one after another, up, down or in any order, all left to ring; the second with instruments that nothing was taught with |
 | `gsdev`, `gsseal` | real accompaniments on an acoustic guitar, 30 + 30 (GuitarSet) |
 | `techseal` | real chords on electric guitars, 16 (Guitar-TECHS) |
 | `ustrum` | six strums of the owner; only on the owner's computer |
@@ -60,6 +62,61 @@ missed / false (cost), first light in ms:
 | ustrum | 7.2 / 1.7 (8.9) 182 | |
 
 The two columns cannot be compared line by line: a preset is asked only about passages in which nothing but its own strings sounds. In `pegs` many strings are turned further than the 120 cents in which a preset looks for them.
+
+## Long sittings
+
+All sets above start a new engine for every clip. The app does not: somebody tunes a guitar, plays, takes up a kalimba. `python -m lab.poly.sittings` lays passages one behind another through one engine; its docstring says how they are made. Compare the columns with a fresh engine for every piece as well: an engine that has listened for minutes should be better, not worse.
+
+| missed / false (cost) | what | 0.2.1 | 0.2.2-dev1 | 0.2.2-dev3 | 0.3.0 |
+|---|---|---|---|---|---|
+| p1 runs | sparse playing, each instrument 48 s, then the next | 9.1 / 1.9 (11.1) | 5.7 / 2.3 (8.0) | 5.4 / 1.9 (7.3) | 5.5 / 1.8 (7.3) |
+| p1 change | another instrument every 16 s | 10.0 / 1.6 (11.5) | 7.3 / 2.0 (9.3) | 6.9 / 1.6 (8.5) | 7.4 / 1.4 (8.8) |
+| ps1 runs | chords, then strings that ring | 8.3 / 2.0 (10.2) | 6.1 / 1.9 (8.0) | 5.7 / 1.5 (7.2) | 5.8 / 1.5 (7.3) |
+| tu1 runs | all strings tuned, then played | 5.1 / 1.4 (6.5) | 3.2 / 1.7 (5.0) | 3.7 / 1.5 (5.2) | 3.7 / 1.0 (4.7) |
+| pl1 runs | accompaniments | 4.3 / 4.1 (8.5) | 4.2 / 2.9 (7.1) | 3.4 / 2.3 (5.7) | 3.8 / 2.0 (5.7) |
+| gsdev runs | real accompaniments, three sittings each | 7.4 / 4.5 (11.9) | 8.2 / 3.3 (11.5) | 6.6 / 3.4 (10.0) | 7.2 / 3.2 (10.4) |
+| gsseal runs | | 5.6 / 5.4 (11.0) | 5.7 / 4.1 (9.8) | 4.7 / 4.6 (9.2) | 5.0 / 4.3 (9.3) |
+| techseal runs | | 3.3 / 1.4 (4.7) | 3.1 / 2.0 (5.0) | 2.6 / 1.7 (4.3) | 2.8 / 2.0 (4.8) |
+| **p9 runs** (sealed until 2026-12-28) | as p1, other instruments | 12.6 / 2.0 (14.6) | 8.1 / 2.6 (10.7) | | |
+| p9 change / fresh | | 16.1 / 14.0 | 13.1 / 12.4 | | |
+| ps9, tu9, pl9 runs | | 14.6, 12.4, 13.0 | 12.1, 9.7, 12.8 | | |
+
+Rooms with a hum decide the false tones: look at them apart, and look at the last figure of `score`, the seconds in which a wrong tone stood that stood for more than 3 s of a sitting. `humps1` and `humpl1` are rooms that all hum. Six rooms are six samples, not two hundred: draw the instruments, not the pieces, for an interval.
+
+## Each guitar for itself (since 0.3.0)
+
+A mean over all sets hides a fault of one instrument: 0.2.2-dev3 was as good as the version before on the whole, better on the electric guitar and worse on the classical one. So look at the two of them apart, in the same scenes: open strings one after another, chords that change, strings muted one by one, one string again and again, a quiet guitar in a humming room. `picked` and `new_picked` hold the first of these for all kinds of instruments. The scripts for the scenes themselves are not in this repository yet; on the owner's computer they lie in `../audio/lab/ear` (`tools/guit.py`, `tools/seal5.py`, `review-lean/scen2.py`, `review-lean/mkarp.py`).
+
+Sealed clips for these scenes, 70 for each guitar, new seeds, opened once after the choice (2026-12-29). Cost, in brackets the difference to dev3 with 95 %:
+
+| | 0.2.1 | 0.2.2-dev3 | 0.3.0 |
+|---|---|---|---|
+| classical guitar, everything | 8.2 | 8.5 | **6.3** (-2.2 [-3.3 -1.2]) |
+| only open strings one after another | 3.6 | 7.2 | **4.1** (-3.1 [-4.7 -1.7]) |
+| rounds in which the lowest one was dark for half a second: E A D G B E, drop D | 2 of 36, 4 of 30 | 7, 11 | **0, 9** |
+| electric guitar, everything | 9.3 | 4.9 | 5.3 (+0.4 [-0.1 +0.9]) |
+| only open strings one after another | 4.7 | 3.8 | 3.9 (+0.1 [-0.4 +0.7]) |
+
+## The sealed test of 0.2.2-dev2 (2026-12-28)
+
+Marks and engine were fixed first, then the passages were made (instruments of the kind `test`, new seeds) and opened once. Cost, in brackets the difference to dev1 with 95 %:
+
+| | what | 0.2.1 | dev1 | dev2 as it was then | dev2 as built | dev3 |
+|---|---|---|---|---|---|---|
+| p8 runs / change / fresh | as p1 | 13.2 / 15.2 / 13.2 | 10.1 / 13.0 / 12.0 | 9.0 / 11.7 / 10.7 | 8.9 / 11.5 / 10.6 | 9.0 / 11.4 / 10.2 |
+| ps8, tu8 runs | as ps1, tu1 | 14.0, 7.3 | 12.7, 5.9 | 10.6, 4.9 | 10.8, 5.0 | 10.8, 5.8 |
+| pl8 runs | as pl1 | 11.2 | 10.0 | 9.8 (-0.3 [-3.8 +3.9]) | 7.4 (-2.6 [-4.6 -1.1]) | 7.6 (-2.4 [-4.4 -0.9]) |
+| s8sums, s8sess, s8plays | as sums, sessions, plays | 20.7, 17.4, 10.3 | 18.4, 14.7, 9.0 | 15.6, 11.3, 5.8 | 15.6, 11.1, 5.8 | 14.1, 9.5, 6.7 |
+| s8hands, s8pegs | as hands, pegs | 19.2, 7.8 | 16.1, 8.0 | 16.1, 7.3 | 16.1, 7.6 | 14.4, 8.1 |
+| h8 | as stopped | 14.2 | 13.4 | 12.5 (-1.0 [-3.2 +1.0]) | 11.5 (-1.9 [-4.2 +0.1]) | 11.3 (-2.2 [-5.1 +0.4]) |
+| i8 | as tuned | 13.7 | 13.4 | 10.9 | 10.8 | 10.6 |
+| **mean, against dev1 and 0.2.1** | | | | **-1.6, -3.2** | -1.8, -3.4 | -2.1, -3.7 |
+
+Only the column "as it was then" is a proof. Afterwards the code review asked for small repairs, and a hum that stood for half a minute in one room of pl8 was cured; the last two columns were played with the opened passages. Nothing in dev3 was chosen by looking at them.
+
+- **What fell are the missed tones** (-1.5 against dev1, -3.4 against 0.2.1), not the false ones (0.0 and +0.2). By instrument, against dev1: guitar, ukulele and strumstick -0.5 [-1.0 0.0], piano -1.3, bars, glasses, chimes and mbira -4.5.
+- They are new passages of known recordings: 96 to 100 % of the strokes use notes that lie in sets looked at before. Nothing was taught with them.
+- Of the marks, "a third fewer false tones with stopped strings" was met on the open sets of one guitar each and missed here (4.2 to 3.5, now 2.9 per 100), and "no more false tones on real guitar than 0.2.1" was missed in two of three sets.
 
 ## Take care
 

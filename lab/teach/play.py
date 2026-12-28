@@ -1,11 +1,11 @@
 """Teaching passages through the engine that writes down what it asks (hooks.py): one file of rows for each set and stage."""
-import time
+import json, time
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from .. import engine, paths
 from ..poly.run import jobs_of, where
 from . import hooks
-from .learn import ROWS
+from .learn import ROWS, sizes
 
 ROOM = 192 << 20
 _E = _R = None
@@ -29,6 +29,7 @@ def play(round, kind, names, every=10, cpp=None):
     """every: of so many looks one is written down (three times as often right after a stroke)"""
     path = engine.build(hooks.source(cpp), flags=('-DLAB_TEACH',))
     (ROWS / round).mkdir(parents=True, exist_ok=True)
+    json.dump(sizes(cpp=cpp or paths.CPP), open(ROWS / round / 'sizes.json', 'w'))
     with ProcessPoolExecutor(paths.JOBS, initializer=_start, initargs=(path,)) as ex:
         for name in names:
             home, t0 = paths.need(where(name) or paths.DATA / 'poly/sets' / f'{name}.npz', 'The passages (python -m lab.poly make ' + name + ')'), time.time()

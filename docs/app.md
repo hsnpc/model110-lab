@@ -10,7 +10,8 @@
 | `cpp/android_jni_bridge.cpp` | microphone (Oboe), gain, and the row of numbers that goes to Java for every frame |
 | `cpp/realtime_tuner.cpp` | the queue between the threads of the phone |
 | `java/.../Frame.java` | reads that row of numbers. If you add a value to a frame, change both ends |
-| `java/.../Tuner.java`, `BasicScreen`, `Stage`, `Place` | Basic: logic, screen, drawing, layout |
+| `java/.../Tuner.java`, `BasicScreen`, `Stage`, `Place` | Basic: logic, screen, drawing, layout. The twelve notes and their octave (Chromatic) stand in `Tuner` and serve both screens |
+| `assets/art/` | the drawings of the instruments in Basic, and since 0.3.0 the small keyboard of Chromatic; the names of their groups are what the code looks for (`Art.java`) |
 | `java/.../ProTuner.java`, `ProScreen`, `ProPages`, `ProPlace`, `Meter`, `Strings` | Pro |
 | `java/.../Tones.java` | Poly in Chromatic: which tone keeps which place on the screen |
 | `assets/pro.txt` | the instruments and tunings of Pro |
@@ -32,9 +33,9 @@
 
 ## Versions
 
-- **The number follows what users notice.** Something they can newly do, or a clearly different experience, raises the middle number (0.3.0). Better accuracy, polish and repairs raise the last one (0.2.2). Say which number you would take and why **before** you set it; the owner decides.
-- `versionCode` rises only with a release. 0.2.1 has 23, the next release 24. Development builds keep the code of the last release.
-- Development versions are called 0.2.2-dev1, -dev2 and so on. The count begins again after each release. Changes to screens alone keep the number.
+- **The number follows what users notice.** Something they can newly do, or a clearly different experience, raises the middle number (0.4.0). Better accuracy, polish and repairs raise the last one (0.3.1). Say which number you would take and why **before** you set it; the owner decides.
+- `versionCode` rises only with a release. 0.3.0 has 24, the next release 25. Development builds keep the code of the last release.
+- Development versions are called 0.3.1-dev1, -dev2 and so on. The count begins again after each release. Changes to screens alone keep the number.
 - The version history inside the app (`res/values*/strings.xml`) gets a few short lines in Korean and English, in the words of a user, not of a programmer.
 - Release notes for the Play Store: Korean and English, short.
 
@@ -53,10 +54,12 @@
 
 ## Decided by the owner, not to be changed in passing
 
-- Colours: system, light and dark only. Blue, orange and green mean low, high and in tune, nothing else. Violet: a string held by hand. Magenta: a string moved to another note.
+- Colours: system, light and dark only. Blue, orange and green mean low, high and in tune, nothing else. Violet: a string held by hand. Magenta: a string moved up to another note, teal: moved down (since 0.3.0).
 - Sharp and flat signs are as tall as the letters, for people who do not see well.
 - One mark on a scale stands for one value that can be set.
 - Only one font is bundled (Jost). Few licences.
 - Landscape: the instrument stands upright, the tuner is at the left, and the keys stay in the same place whatever the instrument.
 - Words in the app: "크로매틱", "Mono 전용", "직접 구성", "악기 프리셋", "Poly" (never "Beta" or a name of its own).
 - Basic is for beginners and opens first. Pro is for everybody else.
+- Basic Chromatic (since 0.3.0): a small keyboard stands in the place of the instrument, joined by a cord, not by the clip. A key holds its note. In octave 8 only C8 can be chosen. In Poly every tone that sounds gets a ball with the number of its octave on its key.
+- Every page that slides up starts small, can be drawn out, and remembers the size the user gave it. The keys for changing and setting back a note stand together.

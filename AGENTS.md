@@ -57,15 +57,17 @@ Run them in the folder of this repository. Without arguments each one explains i
 | `python -m lab.poly check` | plays the current app and compares it with the baseline | 9 min |
 | `python -m lab.mono play <name> --app <folder>`, then `score baseline <name>` | plays another version, shows both side by side | 8 min |
 | `python -m lab.mono clips <name> <set> [<clip>]` | the clips in which most goes wrong; one clip over time | seconds |
+| `python -m lab.poly.sittings make`, `play <name> --app <folder>`, `score baseline-tag <name>` | one engine that listens on for minutes: after every change to Chromatic | 10 min, 12 min |
 | `python -m lab.teach ...` | teaches the learned numbers again | see teach.md |
 
 `check` lists what is worse than the baseline and then ends with code 1. **Being equal to the baseline is not the goal.** An engine that names more of what really sounded has to give other figures. But you must be able to say what changed, and why.
 
 ## Where things stand
 
-- The baseline is app version **0.2.1** (versionCode 23, `6ef972f` on develop).
+- The app is at **0.3.0** (versionCode 24, `78dc94b` on develop, on the test track since 2026-12-29).
+- The figures in `baseline/` are still those of **0.2.1** (versionCode 23, `6ef972f` on develop). Mono and the presets of 0.3.0 give the same ones; Chromatic Poly does not, so `lab.poly check` lists differences. Not yet kept anew.
 - Mono was rebuilt for 0.1.2. 0.2.0 and 0.2.1 did not change how it hears.
-- Poly has two listeners: `Chorus` for presets and `Crowd` for Chromatic. Both came with 0.2.1.
+- Poly has two listeners: `Chorus` for presets and `Crowd` for Chromatic. Both came with 0.2.1; 0.3.0 changed `Crowd` and taught its two nets again.
 - Next: improve the engine. open.md lists the candidates, the heaviest first.
 
 ## Talking to the owner

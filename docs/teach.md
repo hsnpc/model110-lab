@@ -1,6 +1,6 @@
 # Teaching the learned numbers
 
-The app holds 32,567 learned numbers in five files. Nothing in them is written by hand.
+The app holds 32,567 learned numbers in five files (0.2.2-dev3 and 0.3.0: 45,095). Nothing in them is written by hand.
 
 | File in the app | What | Taught by |
 |---|---|---|
@@ -58,10 +58,60 @@ How the weights in the app came about:
 - Chromatic: five rounds from t1 to t8 with growing code. The ear is that of the last of these rounds. `later` and `trusted` were then taught **further** (rate 0.001, 4 epochs) with t10, t11 and t12, which hold turned strings and listening that begins in the middle.
 - Taught from scratch on the same material, `later` had a better log loss on every open set and fewer ghosts on turned strings, but on the owner's strums it held a harmonic of the high string for a tone of its own for 5 s. Taught further it did not. So: **the log loss does not decide, playing the test sets does.**
 - Presets: two rounds, passages of the same kind made by an earlier program.
-- Still owed: one full round with today's code over all teaching passages. The second stage has seen the newest code only on t10, t11 and t12.
+- **0.2.2-dev1** (2026-12-28): `later` is two nets in one (96-48): that of 0.2.1 and a new one (64-32), weighed 1 : 2. The new one was taught afresh on one full round over t1 to t8, t10 to t12, l1 and l2:
+
+```
+python -m lab.poly.sittings make l1 l2
+python -m lab.teach play e free t1,t2,t3,t4,t5,t6,t7,t8,t10,t11,t12,l1,l2 --app <copy with the new memory of places>
+python -m lab.teach free later e/t1,...,e/l2 new.inc --epochs 8 --hidden 64,32 --chords 3
+python -m lab.teach join <crowd_weights.inc of 0.2.1> new.inc 1/3 crowd_weights.inc
+```
+
+  From the same rows these commands give the file in the app again but for the last digit of ten numbers in the last layer. The engine that played round e already had a second stage taught in the same way (a first round, played with the net of 0.2.1). The ear is still that of 0.2.1.
+- **0.2.2-dev2** (2026-12-28): both stages taught afresh in two rounds, with nine more passages: `h1` to `h3` (the hand stops some strings), `i1` to `i3` (every string within 1.5 cents), `w1`, `w2` (strums of strings on each other's harmonics, now all of them, now a few). ALL below stands for t1 to t8, t10 to t12, l1, l2, h1 to h3, i1 to i3, w1, w2, NEW for a copy of the app with the code of dev2, whose nets so far were those of dev1 with rows of zeros for the new inputs.
+
+```
+python -m lab.poly make h1 h2 h3 i1 i2 i3 w1 w2                       # 15 min
+python -m lab.teach play a free ALL --app NEW                         # 25 min
+python -m lab.teach free ear a/t1,...  a1.inc --seed 1                # four seeds, 1 to 2 min each
+python -m lab.teach pupil free ear a/t1,... a1.inc,a2.inc,a3.inc,a4.inc ear.inc
+   ear.inc into the copy, play again (round b), then
+python -m lab.teach free later b/t1,... b1.inc --hidden 64,32 --epochs 8 --chords 3 --stopped 3 --seed 1      # four seeds
+python -m lab.teach pupil free later b/t1,... b1.inc,b2.inc,b3.inc,b4.inc,<crowd_weights.inc of 0.2.1> later.inc --chords 3 --stopped 3
+   later.inc into the copy: this is the first round. The second one the same, its ear taught on the questions of both rounds
+```
+
+  (`w1` and `w2` joined in the second round. The work was done with scripts of its own that do these steps; the commands above were written afterwards and tried one by one, not as a whole.)
+
+  Four nets that differ only in their beginning differ in what they say; their mean lowers the log loss by 5 %, a pupil of the mean by 2 to 3 % at the cost of one net. Between the rounds log loss fell by 4 % and the cost on the open sets by 0.4.
+- **0.2.2-dev3** (2026-12-28): the same without the six inputs that dev2 had given the ear (tried.md). The ear learned from the questions of dev2 with these six left out: four nets, a pupil. The engine with it played ALL once more (round c, 9 min), and the second stage learned from that: four nets with the stopped passages weighed 6 times, four with 12 times, and one pupil of these eight and the net of 0.2.1 (shares 3 : 3 : 1).
+
+```
+python -m lab.teach free later c/t1,... c1.inc --hidden 64,32 --epochs 8 --chords 3 --stopped 6 --seed 1       # four seeds, then the same with --stopped 12
+python -m lab.teach pupil free later c/t1,... c1.inc,...,c8.inc,<crowd_weights.inc of 0.2.1> later.inc --chords 3 --stopped 3
+```
+
+  To begin from nothing with the code of dev3, do the two rounds of dev2 with these weights.
+- **0.3.0** (2026-12-29): the code of dev3, both nets taught again with five passages more: `a1` to `a3` (strings plucked one after another), `a4` and `a5` (one is stopped at the moment another is struck). ALL as above:
+
+```
+python -m lab.poly make a1 a2 a3 a4 a5                                     # 5 min
+python -m lab.teach play d free ALL,a1,a2,a3,a4,a5                         # with the app as dev3 was; 25 min
+python -m lab.teach free ear d/t1,... d1.inc --picked 2 --seed 1           # four seeds
+python -m lab.teach pupil free ear d/t1,... d1.inc,d2.inc,d3.inc,d4.inc plain.inc --picked 2          # two seeds, the better one
+   plain.inc into a copy, play again (round e), then
+python -m lab.teach free later e/t1,... e1.inc --hidden 64,32 --epochs 8 --chords 3 --stopped 12 --seed 1     # three seeds, then three (e4 to e6) with --stopped 24 --picked 2
+python -m lab.teach pupil free later e/t1,... e1.inc,e2.inc,e3.inc,e4.inc*0.67,e5.inc*0.67,e6.inc*0.67,<crowd_weights.inc of dev3>*2 plain2.inc --chords 3 --stopped 3     # three seeds, the best
+python -m lab.teach shift plain.inc -0.25 ear.inc                          # the ear said yes a little too easily
+python -m lab.teach shift plain2.inc 0.125 later.inc                       # and the second stage makes up for half of it
+```
+
+  Round e has to be played with the ear before it is moved. A second stage taught on a round that was played with the moved one held on to everything (tried.md).
+- Before that it was owed: one full round with today's code over all teaching passages. The second stage has seen the newest code only on t10, t11 and t12.
 
 ## Learned on the way
 
+- **After teaching with passages of one kind, look whether the answers are still right on the mean.** Passages that hold far more of yes than ordinary playing make a net say yes too easily everywhere. `lab.teach judge free ear <ear.inc> <round/set of other passages>` tells by how much all answers should be moved, `lab.teach shift` moves them.
 - **Teach what will be played.** Long sessions, tones that belong to no string, the highest and lowest notes, bodies and picks and damped strokes were each a hole until they were in the teaching passages.
 - Take a fact out of the engine and the places of the others move: change weights and facts together.
 - Four epochs are enough for an ear; more spoils it. Differences in log loss below 0.003 are noise.
