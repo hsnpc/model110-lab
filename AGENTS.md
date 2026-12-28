@@ -64,8 +64,7 @@ Run them in the folder of this repository. Without arguments each one explains i
 
 ## Where things stand
 
-- The app is at **0.3.0** (versionCode 24, `78dc94b` on develop, on the test track since 2026-12-29).
-- The figures in `baseline/` are still those of **0.2.1** (versionCode 23, `6ef972f` on develop). Mono and the presets of 0.3.0 give the same ones; Chromatic Poly does not, so `lab.poly check` lists differences. Not yet kept anew.
+- The baseline is app version **0.3.0** (versionCode 24, `78dc94b` on develop, on the test track since 2026-12-29). Mono and the presets give the figures of 0.2.1 (versionCode 23, `6ef972f`) to the last digit; Chromatic Poly does not.
 - Mono was rebuilt for 0.1.2. 0.2.0 and 0.2.1 did not change how it hears.
 - Poly has two listeners: `Chorus` for presets and `Crowd` for Chromatic. Both came with 0.2.1; 0.3.0 changed `Crowd` and taught its two nets again.
 - Next: improve the engine. open.md lists the candidates, the heaviest first.

@@ -33,7 +33,7 @@
 
 A note is right within 60 cents of the frequency that really sounded (50 cents in `strings`, `fresh` and `seq`, where other strings are near); everything else is wrong, a semitone beside it as well as an octave. The label of a recording counts nothing. For 23 notes two answers count as right, because the sound alone does not settle which one is the pitch, as with bells (third column of `truth.txt`).
 
-## Baseline (0.2.1) beside the old engine (0.1.1-dev18)
+## Baseline (0.3.0, in every figure that of 0.2.1) beside the old engine (0.1.1-dev18)
 
 | | dev18 | 0.2.1 |
 |---|---|---|
