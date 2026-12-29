@@ -7,7 +7,7 @@
 | Place in `app/src/main` | What |
 |---|---|
 | `cpp/` | the engine, see [engine.md](engine.md). `core_sources.cmake` lists its files; a new `.cpp` has to be added there, and the lab finds it by itself |
-| `cpp/android_jni_bridge.cpp` | microphone (Oboe), gain, and the row of numbers that goes to Java for every frame |
+| `cpp/android_jni_bridge.cpp` | microphone (Oboe), the factor in front of the engine, and the row of numbers that goes to Java for every frame |
 | `cpp/realtime_tuner.cpp` | the queue between the threads of the phone |
 | `java/.../Frame.java` | reads that row of numbers. If you add a value to a frame, change both ends |
 | `java/.../Tuner.java`, `BasicScreen`, `Stage`, `Place` | Basic: logic, screen, drawing, layout. The twelve notes and their octave (Chromatic) stand in `Tuner` and serve both screens |

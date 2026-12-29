@@ -1,7 +1,7 @@
 """A check of a minute that needs no recordings: python -m lab.quick [--app <another copy of the app or of its cpp folder>]
 
-Made strings at pitches drawn at random between and on the semitones, alone and together; the same sound with another A4, in other portions, twice;
-silence; odd sounds and settings. It tells whether the engine is whole, not whether it is good: that is what lab.mono and lab.poly are for."""
+Made strings at pitches drawn at random between and on the semitones, alone and together; the same sound with another A4, in other portions, softer and
+louder, twice; silence; odd sounds and settings. It tells whether the engine is whole, not whether it is good: that is what lab.mono and lab.poly are for."""
 import subprocess, sys, time
 from pathlib import Path
 import numpy as np
@@ -131,6 +131,45 @@ def run(cpp):
         a = e.raw(x, SR, mode=mode)
         same &= all(np.array_equal(a, e.raw(x, SR, mode=mode, block=b)) for b in (64, 256, 1000, 4096))
     say(same, 'the same answer again, whatever the size of the portions')
+    # through the microphone path: neither the size of the phone's portions nor the loudness may matter. The gate is wide open.
+    other = lambda a, b: len(a) != len(b) or any(x[0] != y[0] or (x[1] > 0 and abs(CENTS(x[1], y[1])) > .1) for x, y in zip(a, b))
+    d = [0, 0]
+    n = 0
+    for x in [S[0][0], S[7][0], M[1], M[2]]:
+        for mode in ('mono', 'poly'):
+            how = dict(mode=mode, gate=-120, gain=engine.GAIN)
+            a = e.play(x, SR, **how)
+            n += len(a)
+            d[0] += sum(p[3] != q[3] for b in (96, 480) for p, q in zip(a, e.play(x, SR, block=b, **how)))
+            d[1] += sum(other(p[3], q[3]) for f in (.25, 4) for p, q in zip(a, e.play((x * f).astype('<f4'), SR, **how)))
+    say(d[0] == 0, f'through the microphone path in other portions: {d[0]} of {2 * n} moments differ')
+    say(d[1] < .01 * n, f'the same 12 dB softer and louder: {d[1]} of {2 * n} moments differ by more than a tenth of a cent')
+    # something falls on the desk beside the phone while a string rings, some 40 dB louder than it: the string goes on, and so must its note
+    K = {}
+    for _ in range(8):
+        hz, at, n = float(np.exp(g.uniform(np.log(80), np.log(500)))), int(1.4 * SR), int(g.uniform(.12, .25) * SR)
+        x = scene(g, [], 2.6)
+        x[SR // 2:] += string(g, hz, 2.1, -46)[:len(x) - SR // 2].astype('<f4')
+        bang = g.standard_normal(n) * np.exp(-np.arange(n) / (.05 * SR))
+        x[at:at + n] += (bang / np.abs(bang).max()).astype('<f4')
+        for mode, targets in (('mono', []), ('poly', []), ('poly', [hz, 1.3348 * hz, 1.7818 * hz])):
+            H = [h for h in e.play(np.clip(x, -1, 1), SR, mode=mode, targets=targets, gain=engine.GAIN) if h[0] / SR > 1.42]
+            K.setdefault((mode, bool(targets)), []).append(np.mean([any(z[0] and abs(CENTS(abs(z[1]) or z[2], hz)) < 45 for z in h[3]) for h in H]))
+    say(min(map(np.mean, K.values())) > .95, 'after a bang beside the phone a ringing string is still shown: Mono, Poly without strings, Poly with a preset ' + ', '.join(f'{100 * np.mean(v):.0f}' for v in K.values()) + ' % of the time')
+    # a metronome ticks beside the phone, and the hand stops the string: its note has to go all the same
+    K = {}
+    for i in range(10):
+        hz, n = float(np.exp(g.uniform(np.log(80), np.log(500)))), int(.03 * SR)
+        x = scene(g, [], 4.6)
+        s = string(g, hz, 1.2, -42)
+        s[-480:] *= np.linspace(1, 0, 480)
+        x[SR // 2:SR // 2 + len(s)] += s.astype('<f4')
+        for at in np.arange(.2, 4.5, .35 + .08 * (i % 5)):
+            x[int(at * SR):int(at * SR) + n] += (.015 * g.standard_normal(n) * np.exp(-np.arange(n) / (.004 * SR))).astype('<f4')
+        for mode, targets in (('mono', []), ('poly', []), ('poly', [hz, 1.3348 * hz, 1.7818 * hz])):
+            H = [h for h in e.play(x, SR, mode=mode, targets=targets, gain=engine.GAIN) if h[0] / SR > 1.7]
+            K.setdefault((mode, bool(targets)), []).append(max([h[0] / SR - 1.7 for h in H if any(z[0] and abs(CENTS(abs(z[1]) or z[2], hz)) < 45 for z in h[3])], default=0.))
+    say(sum(t > 2 for v in K.values() for t in v) <= 2, 'while a metronome ticks a string stopped by the hand is gone after (s): Mono, Poly without strings, Poly with a preset ' + ', '.join(f'{np.mean(v):.1f}' for v in K.values()) + f'; longest {max(map(max, K.values())):.1f}')
     q = e.play(np.zeros(3 * SR), SR) + e.play(np.zeros(3 * SR), SR, mode='poly')
     say(not any(z[0] for h in q for z in h[3]), 'nothing is shown in silence')
     n, why = odd(e, 12)

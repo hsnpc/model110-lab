@@ -16,7 +16,9 @@ change | peg one string turned by 25 to 700 cents at 15 to 400 cents a second | 
 vibrato | tune one string after another tuned to a preset, 25 to 300 cents off at first.
 Switches: strange (share of the clips in which notes sound that belong to no string: somebody else plays) | hands (pick and nail, thump of the
 body, strokes on damped strings) | phone (quiet instrument, telephone, room) | bars (only bells, bars, tines, glasses: hardly any harmonics) |
-cut (the first stroke is 0.3 to 1.5 s before the clip begins) | late (a hum begins in the middle) | tuned (every string within 1.5 cents of its note) | swell (notes that swell in) | fam (only these
+hard (with hands: attacks up to 24 dB louder, as those of tines and bars are) | along (with bars: an upper partial may be a bundle of lines, and neighbours and the box ring along at places of their own) | knocks (something hits the telephone or the table, once or in a row, a metronome, typing) |
+recorded (no made notes and no piano: every recorded instrument that is plucked or struck comes equally often; tubular bells and timpani, which
+have several lines as strong as the one their pitch is written for, are left out) | waver (nearly every held note has vibrato) | cut (the first stroke is 0.3 to 1.5 s before the clip begins) | late (a hum begins in the middle) | tuned (every string within 1.5 cents of its note) | swell (notes that swell in) | fam (only these
 families; high and low are made only this way) | owner (the owner's guitar and room among the sources; only on the owner's computer) | quick (made strings reckoned at 12 kHz: 5 to 9 times sooner).
 Families: gtr bass uke mando | pairs unison and octave courses | oct all octaves | uni all the same note | near neighbouring semitones |
 scale | harm on the harmonics of the lowest | rand anything"""
@@ -32,8 +34,8 @@ HOW=None; PCM=MI=None         # the recipe being made; its sounds
 USUAL = dict(strum=120, some=130, solo=100, add=110, turn=70, damp=60, room=30)
 
 
-def recipe(split, seed, scale=1.0, strange=0, late=0, swell=0, hands=False, phone=False, bars=False, cut=False, fam=(), owner=False, quick=False, tuned=False, sources=None, **kinds):
-    return dict(split=split, seed=seed, strange=strange, late=late, swell=swell, hands=hands, phone=phone, bars=bars, cut=cut, fam=list(fam), owner=owner, quick=quick, tuned=tuned,
+def recipe(split, seed, scale=1.0, strange=0, late=0, swell=0, hands=False, phone=False, bars=False, cut=False, fam=(), owner=False, quick=False, tuned=False, hard=False, knocks=False, recorded=False, waver=False, along=False, sources=None, **kinds):
+    return dict(hard=hard, knocks=knocks, recorded=recorded, waver=waver, along=along, split=split, seed=seed, strange=strange, late=late, swell=swell, hands=hands, phone=phone, bars=bars, cut=cut, fam=list(fam), owner=owner, quick=quick, tuned=tuned,
                 sources=str(sources or SOURCES / ('teach' if split == 'teach' else 'open')), kinds=kinds or {k: int(round(v * scale)) for k, v in USUAL.items()})
 
 
@@ -82,6 +84,15 @@ SETS = dict(
     a3=recipe('teach', 7903, hands=True, phone=True, fam=STACKED, quick=True, pick=50),
     a4=recipe('teach', 7904, strange=.05, fam=STACKED, quick=True, cross=60),
     a5=recipe('teach', 7905, hands=True, phone=True, fam=STACKED, quick=True, cross=50),
+    b1=recipe('teach', 8101, strange=.1, bars=True, quick=True, strum=70, some=60, solo=50, add=50, damp=20, turn=10, session=24),
+    b2=recipe('teach', 8102, strange=.1, bars=True, along=True, hands=True, hard=True, quick=True, strum=50, some=40, solo=30, add=30, session=16, pick=24, hush=12),
+    b3=recipe('teach', 8103, bars=True, along=True, hands=True, hard=True, phone=True, quick=True, strum=40, some=30, session=12, pick=20),
+    r1=recipe('teach', 8201, strange=.1, recorded=True, strum=60, some=50, solo=30, add=40, damp=20, session=24, pick=16, hush=12),
+    r2=recipe('teach', 8202, strange=.05, recorded=True, hands=True, hard=True, phone=True, strum=50, some=40, add=20, session=16, pick=16, hush=10),
+    # k1, k2: an ear that learned from these no longer heard single tines of a kalimba (docs/tried.md, 0.3.1-dev3)
+    k1=recipe('teach', 8301, strange=.05, knocks=True, quick=True, strum=50, some=30, add=20, session=24, play=24, pick=16),
+    k2=recipe('teach', 8302, hands=True, hard=True, phone=True, knocks=True, quick=True, strum=40, some=30, session=16, play=20, pick=12, hush=10),
+    v1=recipe('teach', 8401, waver=True, quick=True, slide=90),
 )
 OPEN = [k for k, r in SETS.items() if r['split'] != 'teach']
 
@@ -122,8 +133,12 @@ INSTRUMENTS=dict(        # strings, struck things, held notes, pianos, guitars; 
     test=(['cg','uk','ba','fp','hc','dt','ss'],['mb','vi','gl','ch','fp'],['ro','ac'],['fp','hc'],['cg']),
     teach=(['ip','az','vz','bz','ps','sy','sy','sy','sy'],['xy','gk','tb','bf','ti','sy','sy','ip'],['wi','hm','bo'],['ip','sy'],['sy']))
 def fits(inst,tun): return inst=='sy' or inst in COVER and all(min(abs(m-x) for x in COVER[inst])<=3 for m in tun)
+def moved(t,inst):
+    """the same notes so much higher or lower that this instrument has them: every place where that is so"""
+    return [[m+k for m in t] for k in range(-60,61) if min(t)+k>=24 and max(t)+k<=105 and fits(inst,[m+k for m in t])]
 def preset(g):
     """name, notes, instrument"""
+    if HOW.recorded: only=sorted({*STRUNG,*STRUCK}-{'sy','tb','ti',*PIANO}); only=only[int(g.integers(len(only)))]
     for _ in range(4000):
         f=HOW.fam[int(g.integers(len(HOW.fam)))] if HOW.fam else ['gtr','mi','bass','uke','mando','pairs','oct','uni','near','scale','harm','rand'][int(g.choice(12,p=[.13,.09,.05,.05,.04,.06,.11,.07,.09,.11,.09,.11]))]; pool=STRUNG if g.random()<.6 else STRUCK if g.random()<.85 else HELD
         if HOW.bars: pool=[i for i in STRUCK if i not in ('kw','ha','ip','fp')]; f=f if f in ('oct','near','scale','harm','rand') else ['scale','rand','near','oct'][int(g.integers(4))]
@@ -143,6 +158,10 @@ def preset(g):
         else: t=[int(x) for x in g.integers(26,94,int(g.integers(2,9)))]
         if len(t)<2 or min(t)<(12 if f=='low' else 24) or max(t)>(108 if f=='high' else 105): continue
         if f=='rand' and g.random()<.5: t=sorted(t)
+        if HOW.recorded:
+            t=moved(t,only)
+            if t: return f,t[int(g.integers(len(t)))],only
+            continue
         ok=[i for i in pool if fits(i,t)]
         if ok: return f,t,ok[int(g.integers(len(ok)))]
     raise SystemExit('no preset')
@@ -156,18 +175,22 @@ MAKER={}
 def maker(g):
     if HOW.bars:        # one partial that lasts, others that are no harmonics and mostly die sooner
         k=int(g.integers(0,5)); r=[1.0]+sorted(float(g.uniform(1.6,12)) for _ in range(k)); r=[(1,),(1,2.76,5.40,8.93),(1,4.0,9.9),(1,5.8,14.),(1,2.0,3.01,4.17),tuple(r),tuple(r),tuple(r)][int(g.integers(8))]
-        return dict(bar=True,ratios=r,stiff=1e-5,bass=0,at=.3,slope=0,rough=g.uniform(0,8),life=10**g.uniform(-.6,.6),k0=20,bend=0,twin=g.random()<.3,click=g.uniform(0,.5) if g.random()<.5 else 0,node=g.standard_normal(40)*g.uniform(0,5))
+        M=dict(bar=True,ratios=r,stiff=1e-5,bass=0,at=.3,slope=0,rough=g.uniform(0,8),life=10**g.uniform(-.6,.6),k0=20,bend=0,twin=g.random()<.3,click=g.uniform(0,.5) if g.random()<.5 else 0,node=g.standard_normal(40)*g.uniform(0,5))
+        if HOW.along: M.update(bundle=int(g.integers(2,6)) if g.random()<.5 else 1,along=[(90*10**g.uniform(0,1.25),g.uniform(-38,-14),10**g.uniform(-.8,.4)) for _ in range(int(g.integers(2,13)))] if g.random()<.7 else [])
+        return M
     bar=g.random()<.25; return dict(bar=bar,ratios=[(1,2.76,5.40,8.93),(1,4.0,9.9,17),(1,6.3,17.5),(1,2.0,3.01,4.17,5.43),(1,3.0,6.2),(1,)][int(g.integers(6))],stiff=10**g.uniform(-5.2,-3.4),bass=g.uniform(0,2.2),at=g.uniform(.03,.5),slope=g.uniform(2,9) if g.random()<.2 else g.uniform(0,1.7),rough=g.uniform(0,8),life=g.uniform(.3,4),k0=g.uniform(4,40),bend=g.uniform(0,.006) if g.random()<.3 else 0,twin=g.random()<.5,click=g.uniform(0,.5) if g.random()<.5 else 0,node=g.standard_normal(40)*g.uniform(0,7))
 def made_quick(g,hz0,n,sp):
     """as made(), at a quarter of the rate: nothing of these notes lies above 5600 Hz"""
     M=MAKER; R=SR//4; n4=(n+3)//4; t=np.arange(n4)/R; sp=np.broadcast_to(sp,(n,))[::4][:n4]; at=np.clip(M['at']+g.uniform(-.03,.03),.02,.5); life=M['life']*g.uniform(.7,1.4)*(110/hz0)**g.uniform(.1,.5); y=np.zeros(n4); B=0 if M['bar'] else min(3e-3,M['stiff']*(np.clip(hz0/200,.05,20))**(M['bass']-1)); P=[(r*(1+g.uniform(-.01,.01) if r>1 else 1),(r**-g.uniform(0,1.5)) if r>1 else 1,life/(r**g.uniform(.4,1.4))) for r in M['ratios']] if M['bar'] else [(k*np.sqrt((1+B*k*k)/(1+B)),abs(np.sin(np.pi*k*at))*k**-M['slope'],life/(1+(k/M['k0'])**2)) for k in range(1,70)]
     pb=np.cumsum((1+M['bend']*np.exp(-t/.08))*sp)/R
+    if M.get('bundle',1)>1: P=P[:1]+[(r*(1+g.uniform(-.035,.035)),s*10**(g.uniform(-14,0)/20),d*g.uniform(.5,1.6)) for r,s,d in P[1:] for _ in range(M['bundle'])]
     for r,s,d in P:
         f=r*hz0
         if f>5600: break
         q=np.clip(6*np.log2(max(f,20)/20),0,38.99); i=int(q); s*=10**((M['node'][i]+(q-i)*(M['node'][i+1]-M['node'][i])+M['rough']*g.standard_normal())/20); m=int(min(n4,max(.05,9*d)*R)); e=np.exp(-t[:m]/d)*np.minimum(1,t[:m]/.003); x=np.sin(2*np.pi*f*pb[:m]+g.uniform(0,6.28))
         if M['twin']: a=g.uniform(0,.8); x=x+a*np.sin(2*np.pi*(f+g.uniform(-1.5,1.5))*pb[:m]+g.uniform(0,6.28))
         y[:m]+=s*e*x
+    for f,l,d in M.get('along',[]): m=int(min(n4,max(.05,9*d)*R)); y[:m]+=10**((l+g.uniform(-8,8))/20)*np.sin(2*np.pi*f*t[:m]+g.uniform(0,6.28))*np.exp(-t[:m]/d)*np.minimum(1,t[:m]/.004)
     y=resample_poly(y,4,1)[:n]; y=np.pad(y,(0,n-len(y)))
     if M['click']: m=min(n,int(.03*SR)); y[:m]+=M['click']*np.abs(y[:int(.1*SR)]).max()*g.standard_normal(m)*np.exp(-np.arange(m)/SR/.006)
     return y/(np.sqrt(np.mean(y[960:9600]**2))+1e-12)
@@ -224,6 +247,20 @@ def noise(g,n,kind):
             for k in range(1,26): q=k*f.mean(); s+=sum(a/(1+((q-c)/w)**2) for a,c,w in ((1,F1,90),(.5,F2,130),(.25,F3,180)))*np.sin(k*ph+g.uniform(0,6.28))
             s*=np.minimum(1,np.minimum(np.arange(L),L-1-np.arange(L))/(.025*SR)); s*=db(g.uniform(-8,0))/np.sqrt(np.mean(s**2)+1e-20); k=min(L,n-t); o[t:t+k]+=s[:k]; t+=L+int(g.choice([.02,.06,.25],p=[.5,.35,.15])*SR)
         return o/np.sqrt(np.mean(o**2)+1e-20)+.02*g.standard_normal(n)
+def knocks(g,n):
+    """What hits something beside the instrument, as the microphone gets it: a finger on the telephone, something put down, a door, typing, the ticks or beeps of a metronome. Once, a few times or in a row."""
+    def sound():
+        L=int(.5*SR); t=np.arange(L)/SR; y=np.zeros(L); e=g.random()
+        if e<.15: f=400*10**g.uniform(0,.9); d=g.uniform(.01,.06); y=np.sin(2*np.pi*f*t)*(t<d)*np.minimum(1,np.maximum(0,d-t)/.003)
+        else:
+            if e<.85:
+                for _ in range(int(g.integers(1,8))): y+=g.uniform(.1,1)*np.sin(2*np.pi*50*10**g.uniform(0,1.9)*t+g.uniform(0,6.28))*np.minimum(1,t/.0008)*np.exp(-t/10**g.uniform(-2.6,-1))
+            if e<.6 or e>.85: lo=100*10**g.uniform(0,1.3); b=sosfilt(butter(2,[lo,min(lo*g.uniform(2,20),11000)],'bandpass',fs=SR,output='sos'),g.standard_normal(L)); y+=g.uniform(.2,1.2)*b/(np.abs(b[:480]).max()+1e-12)*np.minimum(1,t/.0003)*np.exp(-t/10**g.uniform(-3,-1.5))
+        return y/(np.abs(y).max()+1e-12)
+    o=np.zeros(n); T=n/SR; r=g.random(); t=g.uniform(0,1); one=sound() if r>.35 else None; every=g.uniform(.3,1.1); loud=g.uniform(-32,4) if r<.6 else g.uniform(-38,-10)      # a few at any time | one sound in a row | typing
+    while t<T-.05:
+        y=(sound() if one is None or r>.85 else one)*db(loud+g.uniform(-3,3)); a=int(t*SR); k=min(len(y),n-a); o[a:a+k]+=y[:k]; t+=g.exponential(3)+.05 if r<.6 else every*g.uniform(.99,1.01) if r<.85 else g.uniform(.07,.35)
+    return o
 def eq(g,n):
     f=np.fft.rfftfreq(n,1/SR)+1e-3; fc=30*10**g.uniform(0,.85); o=g.uniform(.7,3); d=g.uniform(-4,4)*np.clip(np.log2(f/500),-3,3)-10*np.log10(1+(fc/f)**(2*o))
     for _ in range(3): c=100*10**g.uniform(0,1.6); d+=g.uniform(-8,8)*np.exp(-(np.log2(f/c)/.35)**2)
@@ -335,7 +372,7 @@ def make(job,fix=None):
         while t<dur-.5: pluck(j,t,cu,lev(j)); t+=g.uniform(.5,2.4)
     if kind=='slide':
         if g.random()<.5: inst=str(g.choice([i for i in HELD if fits(i,tun)] or [inst]))
-        j=int(g.integers(m)); a=t0+g.uniform(.3,1.2); d=g.uniform(.15,2.0); x=float(g.choice([-1,1])*g.uniform(100,700)); w,f0=(g.uniform(8,50),g.uniform(4,7)) if g.random()<.4 else (0,1); x=0 if w and g.random()<.6 else x; note=f'{j} slid {x:.0f} c in {d:.2f} s, vibrato {w:.0f} c'
+        j=int(g.integers(m)); a=t0+g.uniform(.3,1.2); d=g.uniform(.15,2.0); x=float(g.choice([-1,1])*g.uniform(100,700)); w,f0=(g.uniform(8,50),g.uniform(4,7)) if g.random()<(.9 if HOW.waver else .4) else (0,1); x=0 if w and g.random()<.6 else x; note=f'{j} slid {x:.0f} c in {d:.2f} s, vibrato {w:.0f} c'
         if g.random()<.4 and inst!='mi': strum({int(q) for q in g.permutation([q for q in range(m) if q!=j])[:int(g.integers(1,4))]},t0)
         pluck(j,t0+(0 if g.random()<.6 else .2),lambda z:x*((v:=np.clip((z-a)/d,0,1))**2*(3-2*v))+w*np.sin(2*np.pi*f0*(z-t0))*np.clip((z-t0)/.4,0,1),lev(j))
     if kind=='tune':
@@ -400,8 +437,8 @@ def make(job,fix=None):
         note+='swells '
     top=max([np.sqrt(np.mean(v.y[int(v.at*SR)+960:int(v.at*SR)+9600]**2)) for _,v in V],default=1); HAND=np.zeros(n)
     if HOW.hands and kind!='room':
-        BODY[:]=body(g)
-        on=sorted(v.at for _,v in V); on=[t_ for i,t_ in enumerate(on) if i==0 or t_-on[i-1]>.03]; HAND+=sum((struck(g,n,t_,g.uniform(-6,4)) for t_ in on if g.random()<.85),np.zeros(n)); HAND+=sum((muted(g,n,t_,[float(z) for z in tg[:int(g.integers(3,7))]]) for t_ in (chucks if kind=='play' else ([g.uniform(t0+.8,dur-.4)] if g.random()<.25 else []))),np.zeros(n)); HAND*=top
+        BODY[:]=body(g); hit=g.uniform(0,24) if HOW.hard and g.random()<.75 else 0
+        on=sorted(v.at for _,v in V); on=[t_ for i,t_ in enumerate(on) if i==0 or t_-on[i-1]>.03]; HAND+=sum((struck(g,n,t_,hit+g.uniform(-6,4)) for t_ in on if g.random()<.85),np.zeros(n)); HAND+=sum((muted(g,n,t_,[float(z) for z in tg[:int(g.integers(3,7))]]) for t_ in (chucks if kind=='play' else ([g.uniform(t0+.8,dur-.4)] if g.random()<.25 else []))),np.zeros(n)); HAND*=top
     level=g.uniform(-38,-22) if inst!='mi' else g.uniform(-42,-35); level,snr=(fix['level'],fix['level']-fix['floor']) if fix else (level,g.uniform(34,52) if nk=='white' else g.uniform(16,40))
     if HOW.phone and kind!='room' and inst!='mi': nk='mine'; N=noise(g,n,nk); snr=g.uniform(8,26)       # a quiet instrument, a telephone, a room
     if inst=='mi': snr=level+55
@@ -410,7 +447,10 @@ def make(job,fix=None):
     U=m; m=U+len(X); WHO=V+[(U+i,v) for i,v in enumerate(X)]; Y=np.zeros((m,n))
     for q,v in WHO: Y[q,:len(v.y)]+=v.y
     for q in range(m): Y[q]=f(Y[q])*db(level)/top
-    N=N*db(level-snr)+f(HAND)*db(level)/top; mix=Y.sum(0)+N; G=np.arange(0,n,HOP); T=len(G); Z=np.zeros((m,T)); S=np.zeros((m,T),np.int16); OW=np.zeros((m,T),np.int16); c=np.cumsum(np.concatenate([np.zeros((m,1)),Y**2],1),1); cn=np.sqrt(np.mean(N**2)); a,b=np.maximum(0,G-960),np.minimum(n,G+960); L=10*np.log10((c[:,b]-c[:,a])/(b-a)+1e-14)
+    N=N*db(level-snr)+f(HAND)*db(level)/top
+    if HOW.knocks and kind!='room': N=N+knocks(g,n); note+='knocks '
+    if HOW.knocks or HOW.hard: cut=(Y.sum(0)+N).clip(-1,1)-(Y.sum(0)+N); N=N+cut        # what a microphone cuts off hides tones like any other noise
+    mix=Y.sum(0)+N; G=np.arange(0,n,HOP); T=len(G); Z=np.zeros((m,T)); S=np.zeros((m,T),np.int16); OW=np.zeros((m,T),np.int16); c=np.cumsum(np.concatenate([np.zeros((m,1)),Y**2],1),1); cn=np.sqrt(np.mean(N**2)); a,b=np.maximum(0,G-960),np.minimum(n,G+960); L=10*np.log10((c[:,b]-c[:,a])/(b-a)+1e-14)
     for q,v in WHO: on=np.flatnonzero(v.hz>0); Z[q][on]=v.hz[on]
     for q in range(m): Z[q][L[q]<max(-120,level-62)]=0        # far below everything: silent
     W=16384; w=np.hanning(W); bn=SR/32768; F=int(5200/bn)

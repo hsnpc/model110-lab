@@ -14,8 +14,8 @@ CROWD = [
         labPick = labPick * 1664525u + 1013904223u;
         if ((labPick >> 8) % static_cast<unsigned>(thin)) return;
         const float head[8] = {0.0f, static_cast<float>(static_cast<double>(end_) / rate_), static_cast<float>(c.count), static_cast<float>(o.note.hz), static_cast<float>(score_.seconds), static_cast<float>(o.ear), static_cast<float>(o.tone >= 0), static_cast<float>(thin)};
-        std::array<std::uint8_t, Ear::inputs> q;
-        for (std::size_t x = 0; x < q.size(); ++x) q[x] = static_cast<std::uint8_t>(std::clamp(o.in[x] * 200.0f + 0.5f, 0.0f, 255.0f));
+        std::array<std::uint8_t, Reader::orders * Reader::seen + Reader::whole> q;
+        for (std::size_t x = 0; x < q.size(); ++x) q[x] = static_cast<std::uint8_t>(std::clamp((x < reader_.labSaw.size() ? reader_.labSaw[x] : o.in[Ear::general + x - reader_.labSaw.size()]) * 200.0f + 0.5f, 0.0f, 255.0f));
         labTell(0, head, q.data(), q.size());
     }
 }
@@ -55,14 +55,19 @@ CHORUS = [
 ]
 
 
-def _put(path, pairs, more=''):
+# the reader keeps what it saw of the harmonics when it was asked last
+SAW = {'poly/reader.hpp': [('    explicit Reader(std::size_t bins);', '    mutable std::array<float, orders * seen> labSaw{};\n    explicit Reader(std::size_t bins);')],
+       'poly/reader.cpp': [('        std::array<float, near> r;\n', '        std::copy(s.begin(), s.end(), labSaw.begin() + static_cast<std::ptrdiff_t>(k * seen));\n        std::array<float, near> r;\n')]}
+
+
+def _put(path, pairs, more='', declare=DECLARE):
     s = path.read_text(encoding='utf-8').replace('\r\n', '\n')
     for a, b in pairs:
         if s.count(a) != 1:
             raise SystemExit(f'{path.name} has changed where teaching looks in (found {s.count(a)} times):\n{a}\nBring lab/teach/hooks.py up to date.')
         s = s.replace(a, b)
     i = s.index('namespace model110::detail {')
-    path.write_text(s[:i] + DECLARE + s[i:].replace('namespace model110::detail {', 'namespace model110::detail {\n' + more, 1), encoding='utf-8', newline='\n')
+    path.write_text(s[:i] + declare + s[i:].replace('namespace model110::detail {', 'namespace model110::detail {\n' + more, 1), encoding='utf-8', newline='\n')
 
 
 def source(cpp=None):
@@ -73,4 +78,6 @@ def source(cpp=None):
     shutil.copytree(cpp, d)
     _put(d / 'poly/crowd.cpp', CROWD, 'static bool labNow = false;\nstatic unsigned labPick = 12345u;\n')
     _put(d / 'poly/chorus.cpp', CHORUS)
+    for file, pairs in SAW.items():
+        _put(d / file, pairs, declare='')
     return d

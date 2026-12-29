@@ -1,16 +1,18 @@
 # Teaching the learned numbers
 
-The app holds 32,567 learned numbers in five files (0.2.2-dev3 and 0.3.0: 45,095). Nothing in them is written by hand.
+The app holds 72,935 learned numbers in five files (0.2.1: 32,567, 0.3.0: 45,095). Nothing in them is written by hand.
 
 | File in the app | What | Taught by |
 |---|---|---|
 | `mono/yardstick_weights.inc` | the scale of Mono | `lab.teach mono` |
 | `poly/ear_weights.inc` | the ear for presets | `lab.teach preset ear` |
 | `poly/chorus_weights.inc` | `later` and `trusted` for presets | `lab.teach preset later` |
-| `poly/crowd_ear_weights.inc` | the ear for Chromatic | `lab.teach free ear` |
+| `poly/reader_weights.inc` | the ear for Chromatic (up to 0.3.0 `poly/crowd_ear_weights.inc`, a net like that of the presets) | `lab.teach free ear` |
 | `poly/crowd_weights.inc` | `later` and `trusted` for Chromatic | `lab.teach free later` |
 
-All nets are small (two hidden layers) and are taught in plain numpy, no other library. A weights file is C++ and goes into the copy of the app that you test; `learn.read` reads it back.
+All nets are small (two hidden layers; the ear for Chromatic has a form of its own, `lab/teach/reader.py`) and are taught in plain numpy, no other library. A weights file is C++ and goes into the copy of the app that you test; `learn.read` reads it back.
+
+**Only the ear of Chromatic has heard the sound as it is since 0.3.1-dev2.** Up to then the nets of Poly were taught with what the engine heard behind a gain that moved; now it stands still. The ear of Chromatic was taught anew for 0.3.1-dev3. Its second stage was tried too and did not become better. Both nets for presets are still the old ones: play the passages anew (`lab.teach play`) before you teach them, and read open.md P6 first. The scale of Mono was taught from sound that never went through the gain.
 
 ## The scale of Mono
 
@@ -43,6 +45,7 @@ An ear taught on still chords knows nothing of what it will be asked while liste
 ```
 python -m lab.poly sources teach                          # single notes to teach with
 python -m lab.poly make t1 t2 t3 t4 t5 t6 t7 t8 t10 t11 t12  # 15 to 20 min; there is no t9
+python -m lab.poly make b1 b2 b3 r1 r2 v1                 # 8 min, since 0.3.1-dev3: bars and tines, recorded struck and plucked instruments, vibrato (k1, k2, knocks: not for an ear, see below)
 python -m lab.teach play r1 free t1,t2,...                # round r1; or: preset
 python -m lab.teach free ear   r1/t1,r1/t2,... ear.inc
 python -m lab.teach free later r1/t1,r1/t2,... later.inc
@@ -107,13 +110,43 @@ python -m lab.teach shift plain2.inc 0.125 later.inc                       # and
 ```
 
   Round e has to be played with the ear before it is moved. A second stage taught on a round that was played with the moved one held on to everything (tried.md).
+- **0.3.1-dev1** (2026-12-29): the ear of Chromatic is a new one, `Reader` (engine.md), taught from nothing; the second stage hears one fact more and is taught as the score counts. Three trial rounds came first, while the form of the ear was still changing; then one over half of the passages, one over all of them, and one over the other half by the engine that had the final ear. The ear learned from the first two of these (2.4 million questions, three beginnings, one pupil; log loss on instruments never taught 0.131, 0.128, 0.131, the pupil 0.123), the second stage from all three (four beginnings, one pupil).
+
+```
+python -m lab.teach play f free ALL,a1,a2,a3,a4,a5 --app NEW               # 25 min; needs an engine that listens tolerably already: that of the app does
+python -m lab.teach free ear f/t1,... r1.inc --epochs 6 --seed 1           # three seeds, 10 min each
+python -m lab.teach pupil free ear f/t1,... r1.inc,r2.inc,r3.inc reader.inc --epochs 6
+   reader.inc into the copy as reader_weights.inc, play again (round g), then
+python -m lab.teach free later g/t1,... g1.inc --hidden 64,32 --epochs 8 --chords 3 --stopped 3 --unheard 0.3 --seed 1      # four seeds
+python -m lab.teach pupil free later g/t1,... g1.inc,g2.inc,g3.inc,g4.inc crowd_weights.inc --chords 3 --stopped 3 --unheard 0.3
+python -m lab.teach shift reader.inc -0.5 reader_weights.inc               # the ear said yes a little too easily; the second stage stays as it was taught
+```
+
+  (The work was done with scripts of its own that do these steps, on the owner's computer `../audio/lab/next/tools`: `playf.py`, `teach_final.py`, `z_later2.py`. The commands above were tried one by one on a small round, not as a whole.)
+
+  `--unheard 0.3`: a true tone that the score does not ask for (too soft, or with every line on a harmonic of another) counts a third in the lesson, and a no counts for the time that can be seen. The score weighs mistakes in the same way.
+- **0.3.1-dev3** (2026-12-30): only the ear of Chromatic, taught anew behind the gain that stands still, with passages of bars and tines (`b1` to `b3`), of recorded struck and plucked instruments (`r1`, `r2`) and of vibrato (`v1`), and with a lesson that had been repaired (tried.md: four mistakes in it). 2.4 million questions of two rounds: `n1` asked by 0.3.1-dev2, `n2` by an engine with a first ear taught on `n1`. ALL as above, NEW = b1,b2,b3,r1,r2,v1, KNOCKS = k1,k2. What was done, step by step:
+
+```
+python -m lab.teach play n1 free ALL,a1,a2,a3,a4,a5,NEW,KNOCKS --every 25                    # half an hour; the same with the next ear in a copy of the app: round n2
+six teachers, each going on from the ears of 0.3.1-dev1 (r1.inc to r3.inc above) on n1 and n2, 6 to 7 epochs in all, 4 to 5 min for 3 epochs:
+python -m lab.teach free ear n1/t1,...,n2/v1 e1.inc --from r1.inc --epochs 3 --rate 0.002 --seed 1           # four of them so
+python -m lab.teach free ear n1/t1,...,n2/v1 e5.inc --from r2.inc --epochs 3 --rate 0.002 --mix root         # one with --mix root, one with --mix thin
+the same six for two epochs more WITHOUT the knocks:
+python -m lab.teach free ear <n1 and n2 without k1, k2> f1.inc --from e1.inc --epochs 2 --rate 0.0015        # and so on, each with its own --mix
+python -m lab.teach pupil free ear <the same> f1.inc,...,f6.inc plain.inc --from <an earlier pupil> --epochs 3 --rate 0.002      # three beginnings; the one that refused fewest tines was kept
+python -m lab.teach shift plain.inc -0.65 reader_weights.inc
+```
+
+  The knocks came in and out because of what they did (tried.md): whoever repeats this should leave them out from the beginning, which nobody has tried. (The work was done with scripts of its own, on the owner's computer `../audio/lab/anew/tools`: `playn.py`, `ear.py`, `goon.py`, `round_*.sh`; the nets lie in `../audio/lab/anew/nets`, `rE.p13` is the ear before it is moved.) `--from` for an ear, `--mix` and the commands above were tried one by one on small rounds.
 - Before that it was owed: one full round with today's code over all teaching passages. The second stage has seen the newest code only on t10, t11 and t12.
 
 ## Learned on the way
 
 - **After teaching with passages of one kind, look whether the answers are still right on the mean.** Passages that hold far more of yes than ordinary playing make a net say yes too easily everywhere. `lab.teach judge free ear <ear.inc> <round/set of other passages>` tells by how much all answers should be moved, `lab.teach shift` moves them.
+- **Look at scenes, not only at sets, before the last choice.** The ear of 0.3.1-dev3 with knocks among its lessons was better by every set and had stopped hearing single tines of a kalimba.
 - **Teach what will be played.** Long sessions, tones that belong to no string, the highest and lowest notes, bodies and picks and damped strokes were each a hole until they were in the teaching passages.
 - Take a fact out of the engine and the places of the others move: change weights and facts together.
-- Four epochs are enough for an ear; more spoils it. Differences in log loss below 0.003 are noise.
-- Larger nets, more inputs of the same kind, the width and decay of lines brought nothing.
+- Four epochs are enough for the ear of the presets; more spoils it. The reader took six to eight, with one to two million questions. Differences in log loss below 0.003 are noise.
+- Larger nets, more inputs of the same kind, the width and decay of lines brought nothing to an ear that is told of lines. What did: letting it read the sound itself around every harmonic, with one small net for all of them (tried.md).
 - Never teach with anything from the test sets, and never with `guitarset` or `guitartechs`: they are the only real playing there is to test with.

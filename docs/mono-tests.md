@@ -1,6 +1,6 @@
 # Tests for Mono
 
-`python -m lab.mono check` plays all sets with the current app and compares them with `baseline/mono.json`. `play <name>` and `score <name> <name>` show several versions side by side. Everything is played in Chromatic. `native`, `dawn`, `strings`, `fresh`, `tune` and half of `seq` go in as they were recorded; the others are quiet and go through the gain of the app's microphone path. In every public set but `native` and `dawn` half of the clips are played with noise blocking "strong".
+`python -m lab.mono check` plays all sets with the current app and compares them with `baseline/mono.json`. `play <name>` and `score <name> <name>` show several versions side by side. Everything is played in Chromatic. `native`, `dawn`, `strings`, `fresh`, `tune` and half of `seq` go in as they were recorded; the others are quiet and go through the microphone path of the app. Since 0.3.1-dev2 that path only multiplies, and the figures are what the app does. **Before, they were not:** the gain of the app gave way to loud sound, and through it a ringing string was shown instead of the plucked one for 2.9 % of the time in `strings`, not 0.2 (tried.md). In every public set but `native` and `dawn` half of the clips are played with noise blocking "strong".
 
 ## Sets
 

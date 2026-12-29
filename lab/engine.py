@@ -21,7 +21,8 @@ from . import paths
 
 HERE = Path(__file__).resolve().parent / 'cpp'
 WINDOWS = os.name == 'nt'
-GAIN = 15.5                                     # the microphone path of the app
+GAIN = 15.5                                     # the microphone path of the app: everything it hears times this, and nothing else
+STILL = 'inline float applySmoothPreGainBlock(float* x, std::size_t n, float gain, float, float, int&) noexcept { for (std::size_t i = 0; i < n; ++i) x[i] *= gain; return gain; }\n'
 GATE = {0: -66.0, 1: -68.0}                     # by strong
 HEAP = 160 << 20
 
@@ -66,7 +67,8 @@ def build(cpp=None, flags=(), door='door.cc'):
     work = d.with_name(f'{d.name}.{os.getpid()}')
     work.mkdir(parents=True, exist_ok=True)
     bridge = (cpp / 'android_jni_bridge.cpp').read_text(encoding='utf-8').replace('\r\n', '\n')
-    (work / 'pregain.inc').write_text(re.search(r'inline float applySmoothPreGainBlock\(.*?\n}\n', bridge, re.S)[0], encoding='utf-8')
+    moving = re.search(r'inline float applySmoothPreGainBlock\(.*?\n}\n', bridge, re.S)     # up to the first 0.3.1-dev1
+    (work / 'pregain.inc').write_text(moving[0] if moving else STILL, encoding='utf-8')
     usual = ['-std=c++17', '-fno-math-errno', '-w', f'-I{cpp}', f'-I{work}', *flags]
     if not any(f.startswith('-O') for f in flags):
         usual.append('-O2')

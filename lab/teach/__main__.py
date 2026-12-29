@@ -22,6 +22,8 @@ def main():
     p.add_argument('--stopped', type=float, default=1.0)
     p.add_argument('--picked', type=float, default=1.0)
     p.add_argument('--soft', type=float, default=0.8)
+    p.add_argument('--unheard', type=float, default=1.0)
+    p.add_argument('--mix', default='plain', choices=('plain', 'root', 'thin'))
     p.add_argument('--seed', type=int)
     p.add_argument('--app')
     a = p.parse_args()
@@ -31,9 +33,9 @@ def main():
         from . import play
         play.play(w[1], w[2], w[3].split(','), a.every, cpp)
     elif w[0] in ('free', 'preset') and len(w) == 4 and w[1] in ('ear', 'later'):
-        learn.teach(w[0], w[1], w[2].split(','), Path(w[3]), a.epochs, a.hidden and [int(x) for x in a.hidden.split(',')], a.start, a.rate, cpp, a.chords, a.stopped, a.picked, a.seed or 1)
+        learn.teach(w[0], w[1], w[2].split(','), Path(w[3]), a.epochs, a.hidden and [int(x) for x in a.hidden.split(',')], a.start, a.rate, cpp, a.chords, a.stopped, a.picked, a.seed or 1, unheard=a.unheard, mix=a.mix)
     elif w[0] == 'pupil' and len(w) == 6 and w[2] in ('ear', 'later'):
-        learn.teach(w[1], w[2], w[3].split(','), Path(w[5]), a.epochs or 8, [int(x) for x in (a.hidden or '96,48').split(',')], None, a.rate, cpp, a.chords, a.stopped, a.picked, a.seed or 1, w[4], a.soft)
+        learn.teach(w[1], w[2], w[3].split(','), Path(w[5]), a.epochs or 8, [int(x) for x in (a.hidden or '96,48').split(',')], a.start, a.rate, cpp, a.chords, a.stopped, a.picked, a.seed or 1, w[4], a.soft, a.unheard, a.mix)
     elif w[0] == 'shift' and len(w) == 4:
         learn.shift(w[1], float(w[2]), Path(w[3]))
     elif w[0] == 'join' and len(w) == 5:

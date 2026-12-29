@@ -169,6 +169,223 @@ What came of it, 0.3.0 against dev3 (no line of code more):
 - **Four engines later all of them lay on one curve:** plucked strings and soft tones on the one side, muted strings on the other. When every new net only moves along the curve, stop teaching: what is missing is news for the ear, not lessons.
 - The quick scorer foretold the order of the second stages on the standard sets (reckoned 0.00, +0.01, +0.64; played +0.16, +0.29, +0.80), but not what they do with stopped strings (`upper_dev` reckoned +1.6, +2.5, +0.9; played +7.5, +3.1, -0.2).
 
+## Poly: an ear that reads the sound itself (2026-12-29, 0.3.1-dev1)
+
+Where 0.3.0 still went wrong was asked first. A perfect first stage would bring the cost of the standard sets from 13 to 2 (reckoned; the second stage as it is): the ear was the narrow place. What it missed again and again were soft tones whose lines lie on harmonics of louder ones. It was told of **lines**: what was not picked as a line did not exist for it, and the limit for a line is made from the music itself. Four more inputs, better weights and larger nets had each brought next to nothing (above). So it got another kind of news.
+
+Figures below: log loss of the ear on test sets with instruments that were never taught, same rows and same teaching within a row (two nets differ by about 0.002).
+
+| Tried | Result |
+|---|---|
+| **the sound itself around each of 16 harmonics** (usual look, one of 0.68 s, the last 0.15 s, what was there before the last strike, whose harmonic the place is as well), read by one small net, the same for all | 0.180 (the 128 inputs of before) to **0.132**. Kept |
+| **what stands half and a third of the way to the harmonics beside it**, whoever it belongs to | 0.155 to 0.141, in ringing sound too. Kept. Quarters and fifths as well: nothing |
+| **three times as many questions, three beginnings, one net that learns from their mean** | 0.143 to **0.123**. Kept. It costs nothing but time to teach |
+| the 128 inputs with a larger net (75,000 numbers) | 0.140, with 29,500 numbers the shared reader 0.132 |
+| the written part of the odds | three tenths, right until now, harms this ear (0.132 to 0.137). One tenth |
+| how every line began: looks of 32 ms around the stroke | nothing |
+| a look of 1.36 s beside or instead of that of 0.68 s | -1 %; better for bells, worse for stopped strings. Out |
+| **voices**: how loud each harmonic of a tone was when nobody else had a share in it, remembered as long as it is followed (150 lines) | the error of what is expected of the others falls from 10.9 to 4.7 dB where a voice is known; for the ear -2 %; switched off in the played engine nothing became worse that could be proven but `upper_dev` (+3.9 [+1.1 +7.3]). Out |
+| the physical evidence reckoned with voices | nothing for the ear |
+| the ear's last layer told to the second stage | nothing on instruments never taught |
+| **the second stage taught as the score counts**: a true tone that need not be heard counts a third (`--unheard`) | cost -0.25 by the quick scorer. Kept |
+| **what the evidence says, smoothed, as a fact for the second stage** | cost -0.17 for 3 lines. Kept. How rich the tone is and how rich the others are: -0.07 more for 20 lines, the part of its lines that others do not explain: nothing. Out |
+| **all answers of the new ear moved by -0.5** (one number) | kept. It said yes a little too easily: its log loss is lowest at -0.3 on the mean of the open sets, at -0.5 on real guitar (`gsdev`), at -1.0 where open strings of a classical guitar ring together. Not moved: false 3.1 per 100 (moved 2.2, 0.3.0 2.6), and the octave above the lowest string stood for 33 of 389 s (moved 20, 0.3.0 6) |
+| **showing tones from log odds of 1.5 on** instead of 2.25 | kept, together with the moved ear. With the ear as it was, two reviewers found alike that the lower limit only trades missed tones for false ones, mostly short flashes (12.5 a minute instead of 7.5), and the screen keeps every tone for up to 0.3 s. With the moved ear, all standard sets played: 2.25 missed 9.5, false 1.6 (0.3.0: 9.9, 2.6); 1.5 missed 8.0, false 2.2. With the hold counted both are alike; at 1.5 both kinds of mistakes are fewer than before |
+| plucked passages (`a1` to `a5`) weighed 3 or 8 times in teaching the ear further, or the second stage | no help for that octave, the rest a little worse |
+| the room taken off the looks before the ear reads them (a reviewer took the raw looks for the reason why hums were shown more often) | without new teaching much worse: lines of a hum stood for 55 s instead of 20 in 87 minutes. The net has learned to hear past the room. Out |
+| for the second stage: how believable the lower tone was *at its best* that has this one as a harmonic | cost -0.10 by the quick scorer. Out: too little |
+| **asking twice**: every tone judged once more, by another net, beside what the second stage itself says of the others in the same hop (the expert on time) | -0.15 (pupils 10.60 and 10.45; the expert had -0.25 on 0.3.0's ear). 15 lines and 4,000 numbers. Not now |
+| what the ear had said of a tone just before the last strike | the sharpest cue there is for the false octave: a true tone was either not followed then (-7) or believed (+5), the false one was followed and doubted (-2 to 0). And yet only -0.16 (single nets), the octave a little shorter. Not now |
+| a diary of places: what the ear said here in earlier strokes, doubts included, how long it lasted, how loud it usually is (the expert on time; 9 facts, 30 lines) | by the expert's reckoning on 0.3.0's rows -0.21 [-0.36 -0.07] on the mean of 18 sets, -0.50 on real recordings: half of the false tones there stand at two resonances of the guitar's body. Not tried in an engine |
+| tones that all looks believe in belong to the company even if this look says no | cost +1.2. Out |
+| the quiet fifth instead of the middle value as the noise beside dense chords | without new teaching: made passages better (-1.2, -1.3), real guitars worse (+0.7, +1.0). Out |
+| level, news and weight of a tone fade only in the usual look, not in both while a stroke is young (a reviewer; nets as they were) | a trade: strings stopped by the hand -1.0 [-1.9 -0.3], `new_sums` +0.7, `bells` +0.3, together 0.0. Try it when both nets are taught anew |
+| the least believable accepted tone is dropped first, not the first one in the list (a reviewer) | the same in 193 of 203 clips, cost 0.0 |
+| **listening begins with the first whole look (0.34 s)**, not after 0.68 s; in the first second the room goes on being learned while something is shown | `middle` 29 to 21, the larger part of it by this |
+
+What came of it, 0.3.1-dev1 against 0.3.0 (crowd, ear and reader together 93 lines more; learned numbers 45,095 to 72,935):
+
+| | 0.3.0 | 0.3.1-dev1 |
+|---|---|---|
+| standard sets, mean of 14: missed, false, cost | 9.9, 2.6, 12.4 | **8.0, 2.2, 10.2** (-2.2); proven better 7 sets, proven worse none |
+| real guitar, cost: gsdev, gsseal, techseal | 11.6, 10.0, 5.5 | **7.7, 7.5, 4.1**: -3.9 [-5.0 -2.9], -2.5 [-4.7 -0.9], -1.4 [-2.3 -0.7] |
+| thirteen scenes, electric guitar | | **-2.3 [-3.0 -1.7]**, better in 12 |
+| thirteen scenes, classical guitar | | **-1.4 [-2.0 -0.7]**, better in 10 |
+| muted strings lit for more than a second: electric, classical | 17, 11 % | **9, 7 %** |
+| the owner's strums, twelve slightly shifted runs | 9.2 | **1.6** (-7.6 +- 1.3) |
+| strings exactly in tune on another's harmonic: missed, or shown though left out | 30.7 | **23.2** |
+| 37 special situations, mean | | -0.6; better by more than 0.5 in 18, worse in 12 |
+| humming rooms, 87 min: missed; wrong; standing lines | 4.9; 1.7; 30 s | 4.3; 1.5; 27 s |
+| long sittings, runs: mean of eight | 7.3 | **5.7**, each of the eight better: p1 7.3 to 5.9, changing every 16 s 8.8 to 7.0, ps1 7.3 to 6.6, tu1 4.7 to 3.8, pl1 5.7 to 4.9, gsdev 10.4 to 6.9, gsseal 9.3 to 6.5, techseal 4.8 to 4.1 |
+| **sealed**: 36 real accompaniments nobody had used | 9.6 | **7.1** (-2.5 [-3.4 -1.8]) |
+| **sealed**: scenes of the classical, the electric guitar, 70 clips each | 6.6, 6.5 | **5.4** (-1.2 [-2.2 -0.3]), **3.8** (-2.7 [-3.8 -1.7]) |
+| **sealed**: made passages with other instruments, mean of eight sets; long sittings, mean of five | | only **-0.5** (all clips -0.6 [-1.4 +0.1]; -0.7 had been asked); -0.55 |
+
+So the gain is one for guitars, proven on sound nobody had seen. For other instruments it is much smaller than the open sets promised (-0.5 for -2.2): part of that was choosing by them. More instruments to teach with would bring more than more passages.
+
+Worse:
+
+- **Vibrato is shown as two tones** (`vib`, 16 clips of wind and bowed instruments): false 11.6 to 26.6. One may guess that the look of 0.68 s parts a vibrato of 5 to 6 Hz into lines; nobody has tested it.
+- **The octave above the lowest string of a classical guitar** stands for 20 of 389 s (6), mostly beside the string and not instead of it. The string itself is dark less often (12 of 96 rounds, 16), the cost of these passages the same (3.4, 3.7).
+- Several strings on one note (`same8`): false 0 to 2.9. Swelling notes +2.9, very high notes +2.6, eight octaves +4.1, one string struck again and again +2.1 (missed 0 to 2.0 %).
+- A hop takes 1.2 to 1.7 times as long (engine.md).
+
+- **When every further net lies on the same curve, the inputs are the fault.** 0.3.0 had ended with that sentence; it was right.
+- **Ask what a perfect stage would bring before you work on it.** The truth put in the place of the ear, and of the second stage, takes an hour and says where the next week belongs.
+- With this ear more rows and several nets still pay (0.143 to 0.123); with the old one they had stopped paying at a third as many.
+- **Averages hide what comes back.** The first engine with this ear was better by 2.6 on the mean, and a reviewer who reckoned everything again found the old fault of the lowest string on a classical guitar in it, and a bass that seemed to sound an octave lower when tuned. The second was no fault: that one recording holds lines at half the pitch, 26 dB down. Look before you mend.
+- Three small facts for the second stage each bring 0.1 to 0.16 by the quick scorer. Together they might bring 0.3 to 0.5; each alone is not worth its lines.
+
+## The gain in front of the engine stands still (2026-12-29, 0.3.1-dev2)
+
+The app multiplied the microphone's sound by 15.5 and gave way as soon as a block would have clipped, that is from raw peaks of -26 dB on: ordinary playing close to the phone. It came back by 8.5 % a block, 133 dB a second. In the test sets it stood below its place for 10 to 45 % of the time and came back two to seven times a second, and each time all bands rose together: the very sign of a stroke. Now the sound is multiplied and nothing else. Rises that no stroke explains, seven Poly sets: 26.0 a minute, now 18.2; real strokes found 81.0 %, now 82.9.
+
+**What the lab had never seen.** It plays `native`, `dawn`, `strings`, `fresh` and `tune` as they were recorded, past the gain. In the app nothing goes past it. The same clips through the microphone path at an ordinary loudness (raw peak -15 dB, `gain/tools/monomic.py`):
+
+| | | dev1 in the app | dev2 in the app | the lab until now, past the gain |
+|---|---|---|---|---|
+| `strings` | **a string that only rings is shown instead of the plucked one** | **2.90 %** of the time | **0.21** | 0.21 |
+| | right | 96.9 % | 99.8 | 99.8 |
+| `tune` | within 2 cents half a second after the turn | 94.7 % | 97.3 | 97.3 |
+| | error while turning; wander of the worst tenth on beats | 1.06; 2.50 cents | 1.13; 2.73 | 1.12; 2.73 |
+| `native` | right; a wrong note for 0.1 s or more | 97.3; 3.85 % | 97.5; 4.13 | 97.2; 4.13 |
+| `dawn` | right | 87.6 % | 87.0 | 85.5 |
+| `fresh` | right | 100.0 % | 99.9 | 99.9 |
+
+**Two things had leaned on the old gain.** Mono on its false strokes: each was a chance to ask again what sounds, and without them slurs were noticed late. And all three listeners on its pressing down a loud knock by up to 24 dB: a finger on the phone's glass or a bang on the desk now killed the ringing note far more often. Both had to be mended where they belong.
+
+| Tried | Result |
+|---|---|
+| **a weak rise that only says the shown note again is no new beginning** (`answer`), **and one that waits for its answer no longer keeps `creep` from working** | kept, two conditions changed, no line more. Before, the note's own evidence began anew at every weak rise, with nothing new to go by: its belief sank from 5 to -1 while it rang, and the way for slurs stayed shut for 0.7 s. With the still gain alone `slide` 97.9, `legato` 97.0 % right; with this 99.6 and 98.3 (moving gain 98.9 and 97.9) |
+| **only the first twelve harmonics of the shown note can pose as a new one** | kept. `over` right 56.7 to 59.3, never 36.3 to 34.2 %, nothing else changed, the owner's guitar neither. Tried before and dropped because it had brought wrong notes on that very guitar: those came from the false strokes |
+| **Mono: a knock excuses silence** while it lies in the look, but no longer than 0.7 s after the note was last heard in a look without any stroke; **and what is left of the note is compared with the noise of the very same look** | kept, 12 lines. String shown in the 1.4 s after a knock: 53.5 % with the still gain alone, 70.1 with this, 67.5 with the moving gain (180 scenes of `gain/tools/bang.py`, knocks 20 and 8 dB below and 3 dB above full scale; the last, clipped ones are worse than with the moving gain, 63 for 71). The second half also ended small blanks on the owner's guitar (`vary` 11.9 to 10.9 %, as with the moving gain) |
+| the same with the 0.7 s counted from the last knock | **out, and the most instructive mistake of this step.** All three reviewers found it: every tick of a metronome of 80 a minute or more began the 0.7 s anew, and a string stopped by the hand stayed on the screen for good (with ticks 0.35 to 1 s apart for 2.9 s, as long as the test went on, in two of three scenes; 1.1 s as kept, 1.0 with the moving gain; `gain/tools/ticks.py`). A limit of eight times the usual patience did not help: a tick is in the look of 0.68 s but no longer in the noise of 0.34 s it was compared with, so every tick looked like the string |
+| the same for every note that is older than the knock, not only for one that was heard without any stroke | out. Knocks have tones of their own. Taps three times a second while a string rings: another note 18.6 to 26.9 % of the time, with the rule as kept 20.5, and one condition fewer |
+| **a look in which a knock hides every place of a tone that was seen until then tells nothing of it** (both Poly listeners, for half a second after a strike) | kept, 11 lines. Strings shown in the 1.4 s after a knock: Chromatic 83.0 % with the still gain alone, 88.2 with this, 89.3 with the moving gain; presets 85.2, 88.6 and 88.6. Hidden means: everything 12 dB below the tone's strongest line is covered. With 24 dB presets gained two points more under knocks, but **where chords change** (`plays`, `new_plays`) 0.7 and 1.0 false tones more per 100 stood: a new chord hides the old one just as a knock does. Without the half second tones that had ended stayed as long as anything hid them: cost +0.3 on the standard sets |
+| the first look at a slur counts by its loudness like every other, not as 1.0; in both Poly listeners a tone without a line is 95 dB below its own best, not at -110 dB | kept: no figure moves, and loud and soft sound are now heard alike |
+| **of an external device's two channels always both**, added and times 0.71, not the one that is much louder or else the mean | kept, code gone. Real stereo recordings with 6 dB between the channels had changed 130 to 1,200 times a minute, every change a click and mostly a stroke; one of twelve guitar notes went wrong for good. One channel alone now loses 3 dB, with the plain mean it would have lost 6 |
+| the greatest strength of a harmonic forgotten by 40 dB a second instead of 20 (pitch meter), because the attack is no longer pressed down | tempting: `tune` error while turning 1.12 to 1.07, worst beats 2.73 to 2.45 cents. **Out**: slow beats, 0.5 to 2 a second, wander 2 to 5 cents more (Codex found it by reckoning, `gain/tools/beat.py` confirmed it), and that is what the owner's third rule forbids. The set `tune` has hardly any slow beats |
+| a pluck that has left the shown note untouched has brought something else, as one out of silence has | `over` right 59.3 to 62.1, but a knock on the body brings a wrong note in 5.8 % instead of 3.2. Out |
+| the harmonics of a note that rings on may grow by 3.5 dB more before they are news | `over` +0.5 (not proven), `seq` -0.6. Out |
+| what counts as nothing in `Strikes`: 50 or 60 dB below the loudest of 2.4 s instead of 40 | real strokes 82.9 to 82.3 and 82.0 %, rises for nothing 18.2 to 19.3 and 20.0 a minute. A soft string right after a knock is heard all the same. Out |
+| whether a note is still there asked where the pitch meter has its harmonics, not by the stiffness of the last look | the owner's guitar: `vary` +1.4, `order` -1.1. Out |
+| the sound as it comes, the gate lowered by 23.8 dB instead | the last digits change everywhere, and constants would have to differ between microphone and device. Out |
+
+What came of it, 0.3.1-dev2 against 0.3.1-dev1 (65 lines more, 187 fewer, nothing taught anew):
+
+| | 0.3.1-dev1 | 0.3.1-dev2 | |
+|---|---|---|---|
+| Mono, a ringing string shown instead of the plucked one, at an ordinary loudness | 2.9 % | **0.2 %** | |
+| Mono, three slightly different runs: `legato`, `slide`, `seq` right | 97.9, 99.8, 99.3 % | 98.3, 99.8, 99.95 | not proven |
+| `over` right, never shown | 59.7, 30.7 % | 59.2, 34.2 | not proven; over held low brass never 35.8 to 52.5, proven; over low bowed notes right 58.5 to 64.3, proven |
+| `glide` never arrives | 15.9 % | 17.9 | not proven |
+| `jump` ends beside the pitch, never answered | 0.2, 1.4 % | **1.8, 3.2, worse** | proven: notes of a tenth of a second (M7) |
+| The owner's guitar: `vary`, `order` right | 90.7, 93.2 % | **91.6**, 93.5 | the first proven; no wrong note left in either (0.9 and 0.0 % before) |
+| Chromatic, 14 standard sets | | -0.25 on the mean | proven better: `sums` -1.1 [-2.0 -0.2], `new_sessions` -1.5 [-3.5 -0.1]; none proven worse |
+| Strings stopped by the hand, seven sets | | -0.50 | `upper_dev` -3.0 [-6.5 -0.5], `upper_test` -0.7 [-1.4 -0.1] |
+| Chromatic by instrument, missed: mbira, hand chimes | 45.2, 21.1 % | **54.1, 30.8, worse** | proven (C26) |
+| water glasses, missed; dan tranh, false; piano, electric guitar, cost | 31.4; 12.2 %; 13.7, 5.1 | 15.8; 7.8; 12.7, 4.5 | proven here, but see the glasses below |
+| Classical guitar, open strings: the octave of the lowest one stands, of 389 s | 20.2 s | **12.4 s** | |
+| 13 scenes of an electric and a classical guitar | | -0.59 [-1.09 -0.11], +0.10 [-0.28 +0.45] | |
+| Presets, eight sets | 10.45 | -0.03 on the mean, all clips +0.05 [-0.32 +0.41] | water glasses false 4.3 to 13.0 (8 clips) |
+| The owner's strums, twelve shifted runs; 658 Hz stands | 1.6; 0.1 of 48 s | 2.2 (+0.6 +- 0.5); 0.0 | 0.3.0: 9.2; 4.9 |
+| Long sittings, eight | | +0.07 on the mean | |
+| 37 special situations | | -0.07 on the mean | |
+| 87 minutes in humming rooms: lines of a hum that stand; wrong, missed | 27 s; 1.48, 4.33 per 100 | 33 s; 1.54, 4.11 | |
+| Overtones of a sounding string shown as tones nobody struck, per 100 s of tones, 311 clips; guitars, ukulele, bass alone | 0.56; 1.12 | **0.35; 0.47** | proven: -0.21 [-0.40 -0.04], -0.65 [-1.41 -0.03] |
+| Five steel-string guitars recorded by phone, the lowest string while others ring: shown | 62.9 % | 63.6 | |
+| Strings tuned to each other's overtones, missed or shown though left out | 23.2 % | 23.0 | |
+| **Chromatic 12 dB louder** (clipped at full scale like a microphone), four sets, 156 clips | 8.4 / 2.0 (10.3) | **6.3 / 1.9 (8.2)** | proven: -2.5 [-3.8 -1.3] over all clips; beside its own figures at the loudness of the sets +1.6 before, +0.3 now |
+| 12 dB softer, the same clips | 7.8 | 8.0 | not proven |
+| **Sounds not used for choosing in this step** (`next/sealed` on the owner's computer): 36 real accompaniments | 7.1 | 7.0 | -0.1 [-0.7 +0.6] |
+| made passages with other instruments, eight sets | 11.4 | 11.8 | **+0.4 [-0.1 +0.9]**; worse `q9sums` +1.7 [+0.4 +3.4] and `q9pegs` +1.0 [+0.3 +1.8], better `q9pick` -1.3 [-2.3 -0.5] |
+| the same by instrument, missed: mbira, hand chimes | 35.7, 16.1 % | **44.1, 24.2, worse** | proven again: +8.7 [+3.4 +14.8], +8.0 [+0.7 +17.4]. Bass guitar -3.0 [-6.0 -0.4]; the others within what chance does; the glasses' gain did not come again |
+| the same 12 dB louder, 179 clips: beside its own figures | +2.1 [+1.1 +3.2] | -0.1 [-0.7 +0.4] | dev2 against dev1 at this loudness -1.0 [-2.3 +0.2] |
+| The same sound 12 dB softer, 12 dB louder, in other portions: moments that stay the same | 24 to 97 % | 95 to 100 | |
+
+Of the marks written beforehand two were missed: -0.3 was asked of the standard sets, and lines of a hum may stand a tenth longer at the most. `jump` was not to become worse.
+
+**What it says.** The case for this change rests on Mono, on loudness no longer mattering and on less code. **Chromatic has won nothing on the whole at an ordinary loudness**: the -0.25 of the open sets is not there on sounds nobody had chosen by. The still gain itself does it (alone: `q9sums` +1.7, `q9pegs` +0.6); the rule against knocks adds 0.4 to `q9pegs` and to `q9plays`. The nets had learned from sound whose hard attacks were pressed down, and thin tones behind a hard attack, mbira and chimes, are what they fail on now. **Teach them anew before this is released.**
+
+One more thought, not tried: the knocks, short percussive notes in Mono (M7) and thin tones behind a hard attack have one cause. In a look a short loud part outweighs all the rest, and the old gain, for all its harm, pressed it down. A limiter inside the look, never in front of `Strikes`, could take the place of all three rules against knocks.
+
+**Lessons.**
+- **Play every test sound the way the app hears it.** The gain had been left out of half of the Mono sets, and with it the largest fault of Mono in the app.
+- A crutch hides what limps. What had been dropped because it harmed (twelve harmonics) helped once the false strokes were gone; look through this list again when something in front of the engine changes.
+- **Ask somebody to defend what you take away.** The reader who had to speak for the old gain found the knocks; no test set holds any that loud.
+- **A remedy for one event has to be tried on a row of them.** One knock was mended, and a metronome made a phantom of it. `lab.quick` ticks now, and `gain/tools/ticks.py` holds ticks, beeps and typing.
+- **Look at every set, not at the seven where a rule showed most.** The 24 dB had been chosen on those, and the chords that change were not among them.
+- The nets of both Poly listeners were taught behind the moving gain. Their rows have to be played anew before the next teaching.
+
+## Poly: the ear of Chromatic taught anew behind the still gain (2026-12-29 to 30, 0.3.1-dev3)
+
+One file of learned numbers is new, `reader_weights.inc`; what it is taught with has changed, the engine has not. Presets and Mono hear as in 0.3.1-dev2.
+
+**Where the tones were lost was asked first**, on the rows of 21 test sets played by 0.3.1-dev2: % of the time in which a tone must be heard.
+
+| | followed at all | the ear says yes | shown |
+|---|---|---|---|
+| electric, classical guitar | 99.7, 99.2 | 97.2, 95.5 | 98.4, 97.0 |
+| hand chimes | 99.6 | 71.8 | 68.6 |
+| mbira | 93.3 | **49.9** | 44.7 |
+| kalimba | 81.4 | **47.9** | 54.5 |
+
+So it was the ear, not what comes after it. And it had hardly ever been taught such sounds: of 33,000 s of teaching passages 75 % were made strings, 20 % one piano; glockenspiel, balafon, tubular bells and xylophone together 2 %, no passage of bars alone, no attack louder than its tone.
+
+**Why it refused them** (a reviewer took refused looks apart and put the sounds together again without one of their parts, 86 clips, 23,634 looks at true thin tones): 72 % were accepted as they are, 93 % when nothing else sounded, 74 % without the noise of the stroke, 76 % without the tone's own lines below its pitch (neighbours and the box that ring along), 73 % without its upper partials. So it is the company: a tone 10 dB below the loudest one was refused in 52 % of the looks (guitars: 7), one with noise between its lines in 59 %. New passages were made after these measures, not from these sounds (teach.md): `b1` to `b3` bars and tines, in two of them with bundles of partials and neighbours that ring along, `r1` and `r2` recorded struck and plucked instruments in equal shares, `k1` and `k2` knocks, ticks and typing, `v1` vibrato.
+
+**Four mistakes in the lesson itself**, found by two reviewers (one of them Codex) who were asked to look for nonsense before anything was taught:
+
+| What was taught | How much | Now |
+|---|---|---|
+| the old tone of a string that is fingered anew still sounds: the truth looked back for as long as a look lasts, and found the same string at its old pitch | 6.3 % of all yeses in passages whose chords change (which count three times), 3 to 4 % in long sittings and in real playing | left out from the moment on in which the pitch jumps by more than 60 cents within 20 ms (`JUMP`) |
+| tubular bells and timpani: the pitch that is written is one line among several as strong, 0.6 and 1.5 times it | every eighth no was said of such a line; the ear refused 51 to 71 % of these tones although it had been taught them | they teach nothing |
+| presets: no tone sounds at the open string, while another string is fingered so that it sounds just there, or somebody else plays that note | 21 % of these noes the second stage had answered with yes, and rightly by the sound | left out, chords that change altogether (for the next time the presets are taught) |
+| the second stage never heard of its own most confident noes (below -9), thrown away together with what the rule for silent tones decides | few | only that rule's own -9.0 is thrown away |
+
+| Tried | Result |
+|---|---|
+| **the ear taught anew** on 2.4 million questions asked behind the still gain, old and new passages, going on from the net of 0.3.1-dev1 | kept, after the next two rows. Mean log loss on 14 test sets 0.083 to **0.077**; true tones refused, mbira 47 to 30 %, kalimba 24 to 13, hand chimes 18 to 12, marimba 21 to 13, classical guitar 9 to 7, electric 6 to 5 |
+| **knocks among the lessons** (`k1`, `k2`) | **out, and only a reviewer's scenes showed why.** By every set the ear with them was better, but of a kalimba's tines struck one after another 26 of 100 were never shown (0.3.1-dev2: 11). The net then went on for two epochs without some of the passages: without knocks 14, without the bars that ring along 19, without all with hard strokes 20, with everything 23. It had learned that a hard stroke with a short line behind it is no tone |
+| teachers that hear other mixtures of instruments (each by the root of its share; bars and recorded notes three times), one pupil of their mean (Codex's idea) | each alone out: strong on tines, but on the owner's guitar the highest string of a strum, all of whose lines lie on those of lower ones, was refused 14 to 18 % of the time instead of 7. **One pupil of six teachers, four with the plain mixture and two with others**, kept: as good on the guitar as plain ones and better on tines |
+| **the second stage taught anew**, twice: on two rounds, and on three with the last ear | out. By the quick scorer 7.39 and 7.39, the old one behind the new ear 7.33; the owner's strums 3.1 and 2.9 with the new ones, 2.3 with the old. It stays as it was in 0.3.1-dev1 |
+| the limits for showing and hiding | stay. Everything between 1.5 and 2.5 lies on one curve |
+| **by how much the new ear's answers are moved** | -0.65 (0.3.1-dev1 and dev2: -0.5). With -0.5 fewer tones are missed and more are false; the owner's strums 2.7 instead of 2.1 |
+| the presets' own ear (`Ear::belief`, told of lines only) taught anew, with all of today's passages | out. Log loss on test sets 0.250 as it was, 0.258 and 0.252 taught anew. What it is told is the limit, not what it has learned |
+| **presets go by the ear of Chromatic**, every answer raised by one constant, their second stage taught for it | **promising, not in.** 0.245 to 0.210 on the same questions without teaching anything; played, 836 clips: false strings 1.35 per 100 fewer (electric guitar 3.7 to 1.4), missed +0.6, cost -0.74 [-1.41 -0.09], 10,000 learned numbers and 20 lines fewer. But the reviewer's scenes showed what the score cannot: a ringing string stood without a pitch 6.6 % of the time (1.7), and a hum of 50 Hz lit untouched strings for up to 36 s in four rooms. See open.md, P6 |
+
+What came of it, 0.3.1-dev3 against dev2 (all of it played). While choosing, the first six rows were looked at, the open strings of the classical guitar and, for the last step only, the humming rooms; the others not:
+
+| | 0.3.1-dev2 | 0.3.1-dev3 |
+|---|---|---|
+| standard sets, mean of 14 | | **-0.62**; proven better `hands` -1.3, `bells` -2.4, `new_plays` -2.0, `new_sums` -2.1; `pegs` +0.9 [-0.9 +3.3]; proven worse none |
+| missed: mbira, kalimba, hand chimes, glasses, marimba | 54.1, 39.6, 30.8, 15.8, 19.9 % | **42.2, 28.0, 15.1, 8.5, 16.4 %** |
+| the owner's strums, twelve slightly shifted runs; 658 Hz stands, of 48 s | 2.2 | 2.1 (-0.06 +- 0.50); 0.4 s |
+| the owner's kalimba: right; strokes never answered | 90.5 %; 5.9 % | 91.6 %; 2.9 % |
+| a kalimba, tine after tine, 272 strokes: never shown; three at once, 288 | 11.4; 36.5 % | 13.6 (+2.2 [-3.7 +7.4]); **31.2** (-5.2 [-9.7 -1.0]) |
+| strings stopped by the hand, seven sets | | -0.19; `hd` +1.1 [-0.5 +3.0] |
+| thirteen guitar scenes: electric, classical | | **-0.49 [-0.87 -0.12]**, -0.20 [-0.52 +0.13] |
+| open strings of a classical guitar one after another: cost; the octave of the lowest stands, of 389 s | 2.95; 12.4 s | **1.91** (-1.0 [-1.6 -0.6]); **2.7 s** |
+| strings exactly in tune on another's harmonic: missed, or shown though left out | 35.1 | **21.9** (-13.2 [-17.4 -9.0]) |
+| after a loud knock: shown; a metronome that beeps on a ringing string: false | 88.2 %; 3.4 % | 89.1 % (+0.9 [0.0 +1.8]); 0.8 % |
+| long sittings, mean of eight | 5.8 | 5.5 |
+| 37 special situations, mean | 9.0 | 8.9 |
+| **sealed**: nine sets with new seeds, 788 clips, opened once | 13.8 | **12.1** (-1.7 [-2.4 -0.9]); proven better three, proven worse none |
+| **sealed**: eight sets opened for dev1 and dev2, 711 clips | 11.8 | **10.8** (-1.0 [-1.6 -0.5]) |
+| the last two rows together, 1,499 clips: missed; false | 10.4; 2.4 | **8.6** (-1.7 [-2.2 -1.3]); **2.8, worse** (+0.4 [+0.1 +0.7]) |
+| **sealed**: 35 real accompaniments | 7.0 | **6.4** (-0.6 [-1.0 -0.2]); 0.3.0: 9.6 |
+
+Worse, or not as good as was asked beforehand (`anew/marks.md`):
+
+- **Humming rooms**: lines of a hum stand 37 s of 87 minutes (33 had been asked, dev2 33), wrong tones 1.70 per 100 (1.6; 1.54). Not proven, sitting by sitting: +4.5 s [-13 +22] and +0.16 [-0.08 +0.35], while missed tones fell by 0.21. With the answers moved by -0.8 instead of -0.65 the hums are as in dev2; then the standard sets gain only 0.39, and single tines of a kalimba go dark again (18.0 % never shown, proven).
+- **Mbira, more false tones**: 2.3 to 5.3 per 100 on the open sets, 9.9 to 16.2 on the sealed ones: tines beside the plucked one, which do ring along (open.md C17). By the cost 0.3.0 is still ahead there, 43.5 to 49.3, because it shows less.
+- **While a peg is turned, a few more wrong tones**: 72 clips of three sets, false 3.4 to 4.9 per 100, cost +1.2 [0.0 +2.6]. Two clips make the larger part of it, an mbira and a steel hand pan, which have no pegs; on the 54 clips of instruments that do 2.2 to 2.9, cost +0.8 [0.0 +1.6]. It is the pitch the string has just left that stands a little longer: 15 s in all 72 clips instead of 11. Strings tuned one after another (`tune`, 12 clips): +0.9 [+0.3 +1.7].
+- Very low tones (`low`, 16 clips): +3.7 [+0.4 +9.5]. Very high ones -6.7 [-12.7 -1.8], tones over eight octaves -2.8 [-5.0 -0.9].
+- Vibrato as two tones: false 23.0 to 29.6, not proven (C8); the passages of `v1` did not help.
+- A steel hand pan in the reviewer's scenes: tones nobody struck stand for 16 s instead of 3. All that were looked at are in the recordings of the single notes, one of them louder than the note itself.
+
+**What to learn from it.** A mean over 21 sets did not show that single tines went dark; eighteen scenes played by a reviewer did, in ten minutes. Such scenes belong to the tests before a last choice (`anew/tools/scenes3.py`, `tines17.py` on the owner's computer).
+
 ## The app and its surroundings
 
 - A screen recording on the same phone weakens what the microphone hears. Two "misses" reported that way were none.

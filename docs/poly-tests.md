@@ -32,7 +32,7 @@ For real playing (`gsdev`, `gsseal`, `techseal`) the truth was measured in the s
 | `new_sums`, `new_sessions`, `new_plays` | the first three with instruments that nothing was taught with. Until 0.2.2-dev1 nothing was chosen by them either; the second stages of dev2 and dev3 were chosen with `new_plays` among the sets |
 | `stopped`, `tuned` | since 0.2.2-dev2: the hand stops some strings and others ring on; all strings within 1.5 cents of where they belong |
 | `picked`, `new_picked` | since 0.3.0: strings plucked one after another, up, down or in any order, all left to ring; the second with instruments that nothing was taught with |
-| `gsdev`, `gsseal` | real accompaniments on an acoustic guitar, 30 + 30 (GuitarSet) |
+| `gsdev`, `gsseal` | real accompaniments on an acoustic guitar, 30 + 30 (GuitarSet). 36 more, `gsnew1` and `gsnew2`, lie on the owner's computer in `../audio/lab/next/sealed` since 2026-12-29 |
 | `techseal` | real chords on electric guitars, 16 (Guitar-TECHS) |
 | `ustrum` | six strums of the owner; only on the owner's computer |
 
@@ -101,6 +101,21 @@ Sealed clips for these scenes, 70 for each guitar, new seeds, opened once after 
 | electric guitar, everything | 9.3 | 4.9 | 5.3 (+0.4 [-0.1 +0.9]) |
 | only open strings one after another | 4.7 | 3.8 | 3.9 (+0.1 [-0.4 +0.7]) |
 
+## The sealed test of 0.3.1-dev1 (2026-12-29)
+
+Marks first, then the sounds, then the last choice; opened once. missed / false (cost), the difference to 0.3.0 with 95 %:
+
+| | what | 0.3.0 | 0.3.1-dev1 | |
+|---|---|---|---|---|
+| gsnew1, gsnew2 | 36 real accompaniments of GuitarSet drawn by lot, never used before; truth measured as for `gsdev` | 5.3 / 4.3 (9.6) | **4.1 / 3.1 (7.1)** | -2.5 [-3.4 -1.8] |
+| s9 classical | the scenes of "each guitar for itself", new seeds, 70 clips | 3.5 / 3.1 (6.6) | **3.6 / 1.8 (5.4)** | -1.2 [-2.2 -0.3] |
+| s9 electric | the same | 2.4 / 4.1 (6.5) | **1.3 / 2.5 (3.8)** | -2.7 [-3.8 -1.7] |
+| q9sums, q9sess, q9plays, q9hands | as sums, sessions, plays, hands; seeds 9511 to 9514 | 17.3, 10.7, 7.3, 12.5 | 15.4, 9.9, 6.9, 12.5 | -1.9 [-3.4 -0.3], -0.8, -0.5, 0.0 |
+| q9pegs, q9stop, q9tuned, q9pick | as pegs, stopped, tuned, picked; seeds 9515, 9521, 9531, 9541 | 8.2, 6.9, 14.7, 7.8 | 7.9, 6.4, 13.9, 8.8 | -0.3, -0.6, -0.9, +1.0 [-0.9 +3.7] |
+| p7 runs, change; ps7, tu7, pl7 runs | long sittings; seeds 9701 to 9704 | 9.0, 12.5; 9.5, 11.7, 9.7 | 8.6, 12.1; 9.6, 11.6, 7.7 | -0.4, -0.4; +0.1, -0.1, -2.0 [-2.9 -1.2] |
+
+The mean of the eight made sets (-0.48) missed its mark (-0.7), the others were met. These sounds are open now.
+
 ## The sealed test of 0.2.2-dev2 (2026-12-28)
 
 Marks and engine were fixed first, then the passages were made (instruments of the kind `test`, new seeds) and opened once. Cost, in brackets the difference to dev1 with 95 %:
@@ -130,3 +145,22 @@ Only the column "as it was then" is a proof. Afterwards the code review asked fo
 - `cost` moves by about half a point by chance (sets of 30 to 100 clips). `check` therefore reports only changes above 0.5; look closer at anything near it.
 - Compare engines at equal misses. A single threshold makes one look better than it is.
 - A test with only one kind of wrong question teaches the wrong thing: silent strings between sounding ones, empty places and real octaves all have to occur.
+
+## The sealed test of 0.3.1-dev3 (2026-12-30)
+
+Marks first, then the sounds, then the last choice; opened once. missed / false (cost), the difference to 0.3.1-dev2 with 95 %. Seeds 10511 to 10515, 10521, 10531, 10541, 10551, instruments of the kind `test`, recipes as the names say (`s10bells`: bars and tines only, with pick and thumps), on the owner's computer in `../audio/lab/anew/tools/sealed10.py`.
+
+| | clips | 0.3.1-dev2 | 0.3.1-dev3 | | 0.3.0 |
+|---|---|---|---|---|---|
+| s10sums | 295 | 12.7 / 2.5 (15.2) | **10.3 / 2.4 (12.7)** | -2.4 [-3.8 -1.1] | 16.4 |
+| s10sess | 30 | 12.3 / 3.2 (15.5) | 10.6 / 3.3 (13.9) | -1.7 [-4.2 +0.5] | 16.5 |
+| s10plays | 22 | 4.4 / 3.1 (7.5) | 4.4 / 3.3 (7.7) | +0.2 [-1.0 +1.3] | 9.0 |
+| s10hands | 90 | 8.1 / 1.8 (9.9) | **7.1 / 1.9 (8.9)** | -1.0 [-2.1 -0.1] | 13.8 |
+| s10pegs | 42 | 7.5 / 3.3 (10.9) | 6.4 / 5.0 (11.4) | +0.6 [-0.8 +2.3] | 9.8 |
+| s10stop | 36 | 6.8 / 1.9 (8.8) | 6.4 / 1.9 (8.3) | -0.5 [-2.3 +1.1] | 8.9 |
+| s10tuned | 142 | 10.3 / 1.9 (12.2) | 9.0 / 2.7 (11.6) | -0.5 [-1.9 +1.1] | 14.8 |
+| s10pick | 30 | 5.5 / 1.6 (7.0) | 4.7 / 1.8 (6.5) | -0.5 [-2.3 +0.8] | 8.0 |
+| s10bells | 101 | 31.3 / 5.4 (36.7) | **19.0 / 9.7 (28.7)** | -8.0 [-12.8 -0.9] | 31.0 |
+| all | 788 | 11.2 / 2.6 (13.8) | **8.9 / 3.2 (12.1)** | -1.7 [-2.4 -0.9] | 14.6 |
+
+The q9 sets and the 35 real accompaniments of the test before (nobody had chosen by them) once more: 9.5 / 2.3 (11.8) to **8.3 / 2.4 (10.8)**, -1.0 [-1.6 -0.5], and 4.3 / 2.8 (7.0) to **4.0 / 2.4 (6.4)**, -0.6 [-1.0 -0.2]. No set and no instrument is proven worse. These sounds are open now.
