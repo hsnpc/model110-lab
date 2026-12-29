@@ -370,6 +370,7 @@ What came of it, 0.3.1-dev3 against dev2 (all of it played). While choosing, the
 | after a loud knock: shown; a metronome that beeps on a ringing string: false | 88.2 %; 3.4 % | 89.1 % (+0.9 [0.0 +1.8]); 0.8 % |
 | long sittings, mean of eight | 5.8 | 5.5 |
 | 37 special situations, mean | 9.0 | 8.9 |
+| the same 178 sounds played 25, 50, 75, 100 cents higher (`anew/tools/grid.py`): is a pitch between the piano's notes heard as well? Cost at 0 to 100 | 10.0, 10.3, 10.4, 10.4, 9.8 | **9.8, 9.8, 10.0, 9.8, 10.0**: yes |
 | **sealed**: nine sets with new seeds, 788 clips, opened once | 13.8 | **12.1** (-1.7 [-2.4 -0.9]); proven better three, proven worse none |
 | **sealed**: eight sets opened for dev1 and dev2, 711 clips | 11.8 | **10.8** (-1.0 [-1.6 -0.5]) |
 | the last two rows together, 1,499 clips: missed; false | 10.4; 2.4 | **8.6** (-1.7 [-2.2 -1.3]); **2.8, worse** (+0.4 [+0.1 +0.7]) |
