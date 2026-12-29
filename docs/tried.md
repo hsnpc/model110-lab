@@ -387,6 +387,58 @@ Worse, or not as good as was asked beforehand (`anew/marks.md`):
 
 **What to learn from it.** A mean over 21 sets did not show that single tines went dark; eighteen scenes played by a reviewer did, in ten minutes. Such scenes belong to the tests before a last choice (`anew/tools/scenes3.py`, `tines17.py` on the owner's computer).
 
+## Poly: one listener instead of two (2026-12-30, 0.3.1-dev4)
+
+Presets had a listener of their own, `Chorus`. The night before, its ear had been exchanged for that of Chromatic (a trial, never in a test build: false strings 1.35 per 100 fewer), and a reviewer's scenes had shown three faults of the result. **Asked for one cause behind them and behind P1 to P5 of open.md, there was one: the second listener lacked what the first had learned since.** So Chromatic's listener, `Crowd`, was tried on presets as it was, knowing nothing of the strings, its tones near a string kept: false 2.4 per 100 fewer, missed 4.1 more. It only had to be told of the strings.
+
+| Tried | Result |
+|---|---|
+| **how the listener is told: the ear's answer raised where a string is expected, lowered elsewhere** | kept. 32,000 questions with the truth: log loss 0.282 as it is, lowest 0.183 raised by 2.25; elsewhere 0.046, lowest 0.028 lowered by 2.25. With this alone, nothing taught: cost of eight sets -2.3 |
+| the strings as places that are known from the start (as it was tried for 0.2.1) | out. Together with the raised answers it showed far too much (false 3 to 13 per 100): what is remembered is told to the second stage as a fact of its own |
+| **one fact more for the second stage, that this is a string; only its 96 weights are taught**, everything else stays | kept. Log loss 0.115 to 0.105, false strings a third fewer at the same number of missed ones. Chromatic is the same to the last digit |
+| a second stage of its own for presets | out. Log loss 0.101, no better on the test sets |
+| **the lesson weighs a no 1.65 times** | kept. It moves the answers by -0.5, so that presets need no limits of their own |
+| **a tone counts in full even if the score does not ask for it** (every line on a harmonic of another; it counted 0.3 before) | kept. The score is the same, but such strings, the B over a low E, are shown 90 instead of 88 % of the time. The score cannot see this; two reviewers did |
+| the same one fact for the ear, with 128 weights of its own | out: log loss on test sets 0.148 to 0.144. Where every line lies on a harmonic of another string a quarter of the true ones is refused with it as without it: one look does not tell |
+| `trusted` taught about strings as well | out: a ringing string without a pitch 2.8 instead of 3.5 % of the time on the owner's guitar, for one more number to choose |
+| **a string that was not heard in the last look is looked for in every hop, and before all others** (Codex) | kept: cost -0.3 for six lines, a hop 5 to 10 % longer. Looking for all strings in every hop: no better, a hop half as long again |
+| only one tone accepted in reach of a string (Codex) | no difference. Out |
+| strings followed 250 instead of 120 cents from their target | at first for all: strings far out of tune are found (`pegs` -4), and **a reviewer found that a hum at 100 or 120 Hz then lights the A string for good**, that a slack string took the place of its neighbour, and that a tone half way between two strings jumped. So: a string **begins** within 120 cents, and once it is shown it stays that string for 250 |
+
+What came of it, presets of 0.3.1-dev4 against those of dev3 (all of it played). While choosing, the first five rows were looked at and the reviewers' scenes; the others not:
+
+| | 0.3.1-dev3 | 0.3.1-dev4 |
+|---|---|---|
+| eight open sets, 836 clips, mean cost | 10.43 | **7.76**; `sessions` -4.9 [-8.2 -1.9], `middle` -9.2 [-14.9 -4.5], `sums` -1.7 [-3.1 -0.5]; proven worse none. All clips: missed -0.45, false -1.43 |
+| strings stopped by the hand (`stopped`), strings exactly in tune (`tuned`), strings plucked one after another (`picked`; `new_picked`) | 9.9, 6.5, 5.8; 6.9 | **6.5, 2.8, 3.4**, each proven; 7.1 |
+| long sittings, 75 minutes; the same in rooms that hum | 9.4; 12.5 | **7.3** [-3.6 -1.0]; **7.3** [-8.9 -2.3] |
+| the owner's strums told the strings of a guitar: right, wrong, lit without a pitch, dark | 91.4, 1.3, 2.4, 4.9 % | **93.5, 0.4**, 3.7, **2.5 %** |
+| first light after a stroke; more than 10 cents beside | 129 ms; 1.42 % | **114 ms**; 1.25 % |
+| a reviewer's sixteen kinds of guitar scenes, 2,276 s of sounding strings: untouched, late or wrong strings lit and strings dark, all together; without a pitch | 451 s; 44 s | **290 s**; **26 s** |
+| 43 new kinds of scenes by three reviewers, 5,379 s: untouched strings lit before and after the first stroke, late, wrong, dark, without a pitch | 106, 298, 260, 18, 252, 254 s | **76, 142, 179**, 18, 275, **132 s** |
+| a steady machine tone on a string (P1): the untouched string is lit | 86 % of the time | **18 %** |
+| held winds and harmonica (P2) lit | 92 % | **99 %** |
+| after a loud knock: shown; a stopped string beside a metronome: gone after | 88.8 %; 0.38 s | **91.2 %**; 0.33 s |
+| a guitar preset chosen while six strings ring: lit after; dark | 0.69 s; 29 of 84 s | **0.03 s**; **8 s** |
+| two strings that beat: more than 6 cents beside both; without a pitch | 1.0 %; 1.9 % | 1.2 %; 0.3 % |
+| the strings expected 8 to 33 cents higher or lower, as another A4 has it: another pitch by more than half a cent | 1.4 to 3.3 % of the moments | **0.1 to 2.6 %** |
+| **sealed**: eleven sets with new seeds, 1,126 clips, opened once (poly-tests.md) | 8.1 | **6.5** (-1.6 [-2.2 -0.9]); proven better four, **proven worse one**, bars and tines, +4.2 [+0.6 +8.7] |
+
+Worse, or not as good as was asked beforehand (`one/marks.md`):
+
+- **Mbira with a preset**, seen only when the seal was broken: 22.4 to 27.8 (+5.4 [+0.7 +11.0]), missed 16.7 to 24.1 %. It is rows of low tines, 98 to 250 Hz, a semitone or two apart and struck together. The ear does not tell them well: at these strings it refuses 22 % of the true tones and says yes to 14 % of the silent ones, so no constant helps; weights of its own for strings refused more of them, not fewer; a second stage of its own had a lower log loss there (0.329 for 0.355) and a higher one on kalimba, bass and organ. The old listener let more in. What would help is an ear taught with such tines, a round of its own that changes Chromatic as well (C26, C29).
+  **The mark had been that no sealed set is proven worse by more than 0.5, so by the marks this was not to go into the app as it is.** It went into a test build all the same, with this said to the owner: everything the app offers with a preset in Poly became better or stayed (guitars, bass, ukulele; its small kalimba in a reviewer's scenes -2.7 s [-8.5 +3.0] of 213), and it offers no mbira.
+- **Strings whose every line lies on a harmonic of a lower one that sounds** stay dark longer: 9.6 instead of 7.0 % of their time in the tuning scenes, the octave strings of a twelve-string 13.6 instead of 1.4 of 261 s, in eight strings strummed at once 12.5 instead of 2.4 of 292 s. In the ordinary sets they are lit as often as before (94.0 %, 93.7). It is the price for the false lights of the same places: 0.4 instead of 15.8 s on the twelve-string.
+- **The owner's A string stands without a pitch for 10 instead of 3 % of its time**; it is dark for 0.1 instead of 4.8 %.
+- On the open sets a Renaissance organ +4.4 [+0.9 +8.3] (8 clips) and bass guitar +5.0 [-0.5 +8.8] (10 clips); on the sealed ones the organ -7.8 [-19.0 +0.1] (10 clips) and the bass **-4.7** [-11.4 -0.8] (35 clips), so that was chance.
+- **A hop takes 16 % longer** on the mean of four sets (1.62 to 1.89 ms on the owner's PC; 10 had been allowed), as long as in Chromatic. The slowest clips have become a little faster.
+- Beside a fan the slowest tenth of the strings lights after 0.61 instead of 0.25 s.
+- Strings below 25 Hz were found every time and are now found about half of the time. No preset of the app has any.
+
+Code: `poly/` 2,051 to **1,530 lines**, 72,935 to 61,524 learned numbers: `chorus.*`, `chorus_weights.inc` and the ear told of lines only (`Ear::belief`, `Ear::propose`, `ear_weights.inc`) are gone.
+
+**What to learn from it.** Three faults of a change, each with a remedy at hand, and five old ones had one cause, a second listener that had been left behind. And again the score did not see what scenes showed: that a listener told of strings in a wide reach takes a hum for one of them, and that strings on others' harmonics go dark (the score does not ask for those).
+
 ## The app and its surroundings
 
 - A screen recording on the same phone weakens what the microphone hears. Two "misses" reported that way were none.

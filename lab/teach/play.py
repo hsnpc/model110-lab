@@ -26,15 +26,17 @@ def _one(job):
 
 
 def play(round, kind, names, every=10, cpp=None):
-    """every: of so many looks one is written down (three times as often right after a stroke)"""
+    """kind: free: Chromatic, or preset: told the strings of the passage (chords that change are left out, no preset fits them)
+    every: of so many looks one is written down (three times as often right after a stroke)"""
     path = engine.build(hooks.source(cpp), flags=('-DLAB_TEACH',))
     (ROWS / round).mkdir(parents=True, exist_ok=True)
     json.dump(sizes(cpp=cpp or paths.CPP), open(ROWS / round / 'sizes.json', 'w'))
     with ProcessPoolExecutor(paths.JOBS, initializer=_start, initargs=(path,)) as ex:
         for name in names:
             home, t0 = paths.need(where(name) or paths.DATA / 'poly/sets' / f'{name}.npz', 'The passages (python -m lab.poly make ' + name + ')'), time.time()
+            J = json.load(open(home / f'{name}.json'))
             todo = [(str(home / f'{name}.f32'), off, n, rate, dict(mode='poly', strong=strong, gain=engine.GAIN * mic, targets=t if kind == 'preset' else []), i, every)
-                    for i, (_, strong, mic, rate, off, n, t) in enumerate(jobs_of(home, name))]
+                    for i, (_, strong, mic, rate, off, n, t) in enumerate(jobs_of(home, name)) if kind == 'free' or J[i]['kind'] != 'play']
             with open(ROWS / round / f'{name}.0', 'wb') as a, open(ROWS / round / f'{name}.1', 'wb') as b:
                 for r in ex.map(_one, todo):
                     a.write(r[0])

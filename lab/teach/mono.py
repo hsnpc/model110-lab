@@ -183,7 +183,7 @@ def main(a, how, cpp=None):
         rows = np.flatnonzero(~held(G['clip']) | (G['kind'] == 3))
         print(f'{len(G)} examples, {len(rows)} taught', flush=True)
         net = teach(X, use, Y, [int(x) for x in (how.hidden or '64,32').split(',')], how.epochs or 12, rows)
-        learn.write_ear(Path(a[2]), net, 'Yardstick::inputs')
+        learn.write_scale(Path(a[2]), net, 'Yardstick::inputs')
         print(f'written: {a[2]} ({time.time() - t0:.0f} s)', flush=True)
         judge(learn.read((cpp or paths.CPP) / 'mono/yardstick_weights.inc'), G, X, Y, use, 'as it is there now')
         judge(net, G, X, Y, use, a[2])

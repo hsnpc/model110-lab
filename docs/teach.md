@@ -1,18 +1,18 @@
 # Teaching the learned numbers
 
-The app holds 72,935 learned numbers in five files (0.2.1: 32,567, 0.3.0: 45,095). Nothing in them is written by hand.
+The app holds 61,524 learned numbers in three files (0.2.1: 32,567, 0.3.0: 45,095, 0.3.1-dev3: 72,935). Nothing in them is written by hand.
 
 | File in the app | What | Taught by |
 |---|---|---|
 | `mono/yardstick_weights.inc` | the scale of Mono | `lab.teach mono` |
-| `poly/ear_weights.inc` | the ear for presets | `lab.teach preset ear` |
-| `poly/chorus_weights.inc` | `later` and `trusted` for presets | `lab.teach preset later` |
-| `poly/reader_weights.inc` | the ear for Chromatic (up to 0.3.0 `poly/crowd_ear_weights.inc`, a net like that of the presets) | `lab.teach free ear` |
-| `poly/crowd_weights.inc` | `later` and `trusted` for Chromatic | `lab.teach free later` |
+| `poly/reader_weights.inc` | the ear of Poly (up to 0.3.0 `poly/crowd_ear_weights.inc`, another kind of net) | `lab.teach ear` |
+| `poly/crowd_weights.inc` | `later` and `trusted`, the second stage of Poly; the weights of its last fact, that a string is expected here | `lab.teach later`; `lab.teach strings` |
 
-All nets are small (two hidden layers; the ear for Chromatic has a form of its own, `lab/teach/reader.py`) and are taught in plain numpy, no other library. A weights file is C++ and goes into the copy of the app that you test; `learn.read` reads it back.
+**From 0.3.1-dev4 on Chromatic and presets have the same nets.** Up to dev3 presets had nets of their own (`poly/ear_weights.inc`, `poly/chorus_weights.inc`). In the recipes below, up to 0.3.1-dev3, the commands had one word more: `free` for Chromatic (`lab.teach free ear ...`), `preset` for presets; to teach those engines take this repository as it was then.
 
-**Only the ear of Chromatic has heard the sound as it is since 0.3.1-dev2.** Up to then the nets of Poly were taught with what the engine heard behind a gain that moved; now it stands still. The ear of Chromatic was taught anew for 0.3.1-dev3. Its second stage was tried too and did not become better. Both nets for presets are still the old ones: play the passages anew (`lab.teach play`) before you teach them, and read open.md P6 first. The scale of Mono was taught from sound that never went through the gain.
+All nets are small (two hidden layers; the ear has a form of its own, `lab/teach/reader.py`) and are taught in plain numpy, no other library. A weights file is C++ and goes into the copy of the app that you test; `learn.read` reads it back.
+
+**Rows that were played before 0.3.1-dev2 are of no use any more**: the engine heard them behind a gain that moved; now it stands still. The ear was taught anew for 0.3.1-dev3. The second stage was tried too and did not become better; it is that of 0.3.1-dev1. The scale of Mono was taught from sound that never went through the gain.
 
 ## The scale of Mono
 
@@ -46,10 +46,12 @@ An ear taught on still chords knows nothing of what it will be asked while liste
 python -m lab.poly sources teach                          # single notes to teach with
 python -m lab.poly make t1 t2 t3 t4 t5 t6 t7 t8 t10 t11 t12  # 15 to 20 min; there is no t9
 python -m lab.poly make b1 b2 b3 r1 r2 v1                 # 8 min, since 0.3.1-dev3: bars and tines, recorded struck and plucked instruments, vibrato (k1, k2, knocks: not for an ear, see below)
-python -m lab.teach play r1 free t1,t2,...                # round r1; or: preset
-python -m lab.teach free ear   r1/t1,r1/t2,... ear.inc
-python -m lab.teach free later r1/t1,r1/t2,... later.inc
-python -m lab.teach judge free later later.inc r1/t11
+python -m lab.teach play r1 free t1,t2,...                # round r1, in Chromatic
+python -m lab.teach ear   r1/t1,r1/t2,... ear.inc
+python -m lab.teach later r1/t1,r1/t2,... later.inc
+python -m lab.teach judge later later.inc r1/t11
+python -m lab.teach play s1 preset t1,t2,... --every 4000  # told the strings; of these rounds only the second stage learns, so hardly any question to the ear is kept
+python -m lab.teach strings s1/t1,s1/t2,... crowd_weights.inc --from later.inc
 ```
 
 Put the new files into a copy of the app, let **that** copy play the passages again (`--app`), teach again. Two or three rounds settle. `--from <file> --rate 0.001` goes on from existing weights instead of starting afresh.
@@ -139,14 +141,22 @@ python -m lab.teach shift plain.inc -0.65 reader_weights.inc
 ```
 
   The knocks came in and out because of what they did (tried.md): whoever repeats this should leave them out from the beginning, which nobody has tried. (The work was done with scripts of its own, on the owner's computer `../audio/lab/anew/tools`: `playn.py`, `ear.py`, `goon.py`, `round_*.sh`; the nets lie in `../audio/lab/anew/nets`, `rE.p13` is the ear before it is moved.) `--from` for an ear, `--mix` and the commands above were tried one by one on small rounds.
+- **0.3.1-dev4** (2026-12-30): presets have the nets of Chromatic. Taught were the 96 weights of one new fact of the second stage, that a string is expected here, on 870,000 moments of tones at strings (four clips of ten of all teaching passages but the knocks, played as presets by the engine as it is now); everything else stayed, so that Chromatic is the same to the last digit. Two numbers were measured, not taught: how much the ear's answers are raised where a string is expected and lowered out of reach of all (2.25, tried.md).
+
+```
+python -m lab.teach play s1 preset ALL,a1,a2,a3,a4,a5,NEW --every 4000 --app NEW                # 12 min
+python -m lab.teach strings s1/t1,... crowd_weights.inc --from <that of 0.3.1-dev3>             # a no counts 1.65 times (--no), stopped strings 3 times: the defaults; seconds
+```
+
+  (Done with scripts of its own, `play1.py` and `later1.py` in `../audio/lab/one/tools` on the owner's computer; the commands above were tried on a small round.) A net of its own for presets, going on from that of Chromatic, had a log loss of 0.101 instead of 0.106 and was no better on the test sets. In this lesson a tone counts in full even if every line of it lies on a harmonic of another (`--unheard 1`): the score does not ask for such tones, but a player sees that the B string over a low E goes dark.
 - Before that it was owed: one full round with today's code over all teaching passages. The second stage has seen the newest code only on t10, t11 and t12.
 
 ## Learned on the way
 
-- **After teaching with passages of one kind, look whether the answers are still right on the mean.** Passages that hold far more of yes than ordinary playing make a net say yes too easily everywhere. `lab.teach judge free ear <ear.inc> <round/set of other passages>` tells by how much all answers should be moved, `lab.teach shift` moves them.
+- **After teaching with passages of one kind, look whether the answers are still right on the mean.** Passages that hold far more of yes than ordinary playing make a net say yes too easily everywhere. `lab.teach judge ear <ear.inc> <round/set of other passages>` tells by how much all answers should be moved, `lab.teach shift` moves them.
 - **Look at scenes, not only at sets, before the last choice.** The ear of 0.3.1-dev3 with knocks among its lessons was better by every set and had stopped hearing single tines of a kalimba.
 - **Teach what will be played.** Long sessions, tones that belong to no string, the highest and lowest notes, bodies and picks and damped strokes were each a hole until they were in the teaching passages.
 - Take a fact out of the engine and the places of the others move: change weights and facts together.
-- Four epochs are enough for the ear of the presets; more spoils it. The reader took six to eight, with one to two million questions. Differences in log loss below 0.003 are noise.
+- Four epochs were enough for the ear up to 0.3.0; more spoiled it. The reader took six to eight, with one to two million questions. Differences in log loss below 0.003 are noise.
 - Larger nets, more inputs of the same kind, the width and decay of lines brought nothing to an ear that is told of lines. What did: letting it read the sound itself around every harmonic, with one small net for all of them (tried.md).
 - Never teach with anything from the test sets, and never with `guitarset` or `guitartechs`: they are the only real playing there is to test with.

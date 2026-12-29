@@ -38,6 +38,16 @@ State: app 0.3.0, on the test track since 2026-12-29. What is called 0.2.2-dev1 
 | C16 lines of a hum that stand as tones; wrong tones in those rooms | 33 s; 1.54 per 100 | 37 s; 1.70, a little worse, not proven |
 | C28 the pitch a turned string has just left | 11 s in 72 clips | 15 s, **a little worse** |
 
+**0.3.1-dev4** (test build of 2026-12-30, not released; tried.md, "one listener instead of two") hears presets with the listener of Chromatic. Mono and Chromatic hear as in dev3, to the last digit. Beside 0.3.1-dev3, a preset chosen:
+
+| | 0.3.1-dev3 | 0.3.1-dev4 |
+|---|---|---|
+| eight open sets, missed + false per 100 | 10.4 | **7.8** |
+| sealed, eleven new sets, 1,126 clips; bars and tines among them, 128 clips | 8.1; 9.8 | **6.5**; **14.0, worse** |
+| long sittings; the same in rooms that hum | 9.4; 12.5 | **7.3; 7.3** |
+| untouched strings lit, 5,379 s of a reviewer's scenes | 404 s | **218 s** |
+| strings on harmonics of lower ones dark (P7) | 1.4 of 261 s on a twelve-string | **13.6 s, worse** |
+
 ## Mono
 
 | | Fault | Figures | What is known |
@@ -94,22 +104,25 @@ State: app 0.3.0, on the test track since 2026-12-29. What is called 0.2.2-dev1 
 
 ## Poly with a preset
 
+From 0.3.1-dev4 on presets are heard by the listener of Chromatic, so most rows above hold here too. The figures beside "now" are those of 0.3.1-dev4.
+
 | | Fault | Figures | What is known |
 |---|---|---|---|
-| P1 | **A steady machine tone within 20 cents of a string stays lit** if it was there when listening began | 94 % of the time, while other strings are played | The room is learned only while nothing is lit. Learning it also while something is lit helps only if the player waits 3 s before the first pluck |
-| P2 | Held flute and trombone notes go dark after 2 to 3 s | lit about half of the time | Ear and second stage were taught with notes that decay. Other winds, organ and bows stay lit |
-| P3 | A high string lights when a low one rings whose harmonic lies there | the main false light: `sums` 3.4, `sessions` 4.3 per 100 | |
-| P4 | Listening begins while strings ring | `middle`: missed 23.5 % | Heard at the next stroke |
-| P5 | Strings further than 120 cents off are not looked for | `pegs`: missed 14.4 % | 240 cents doubled the false lights |
-| P6 | **The ear of the presets is told of lines only**; that of Chromatic, which reads the sound itself, does better on their questions too | log loss 0.245 and 0.210 without teaching anything; played, 836 clips: false strings 1.35 per 100 fewer, missed +0.6, cost -0.74 [-1.41 -0.09] | **Ready to go on with**, left out of 0.3.1-dev3 because of three things a reviewer's scenes showed: a ringing string stood without a pitch 6.6 % of the time instead of 1.7 (the newly taught `trusted` doubts too much; the score does not see it, a string without a pitch counts as right); a hum of 50 Hz lit untouched strings for up to 36 s, because `Chorus` learns the room only while nothing is lit (take over `Crowd::learnRoom`: that would mend P1 as well); one of eight beating pairs. Code, nets and what is to be solved: `../audio/lab/anew/presets-next/README.md` on the owner's computer |
+| P1 | **A steady machine tone within 20 cents of a string stays lit** if it was there when listening began. Mended for the most part in 0.3.1-dev4 | up to dev3 86 to 94 % of the time, while other strings are played; now 18 % | The room is learned in the first second even while something is lit. A hum that begins later within 120 cents of a string is still taken for it: it is learned only while nothing is shown, as in Chromatic (C16) |
+| P2 | Held flute, trombone and harmonica notes went dark after 2 to 3 s. Mended | lit 92 % of 113 s, now 99 %; organ and accordion 97 % | |
+| P3 | A high string lights when a low one rings whose harmonic lies there. Halved | false per 100 s: `sums` 3.8, now 1.7; `sessions` 3.8, now 1.0 | The other side is P7 |
+| P4 | Listening begins while strings ring | `middle`: missed 25.1 %, now 16.5 %. A guitar preset chosen while six strings ring: lit after 0.69 s, now 0.03 s | |
+| P5 | Strings further than 120 cents off are not looked for | `pegs`: missed 14.2 %, as before | Wanted: within 250 cents a hum at 100 or 120 Hz lights the A string for good (tried.md). A string that is lit is followed as far as 250 cents |
+| P7 | **A string whose every line lies on a harmonic of a lower one stays dark** while that one rings | dark 9.6 % of 216 s of such strings in the tuning scenes (dev3 7.0); the octave strings of a twelve-string 13.6 of 261 s (1.4); eight strings strummed at once 12.5 of 292 s (2.4); in the ordinary sets lit 94.0 % (93.7) | One look does not tell: the ear refuses a quarter of the true ones, with weights of its own for strings as well. What tells is how loud the harmonic is beside its neighbours, and whether that changed at a stroke. Idea: teach the ear passages of low strings with their octave and twelfth, silent and struck. The score does not ask for these strings (`cannot`): look at `lab.poly` figures and at scenes |
+| P8 | A string that rings along is lit | bass guitar: the D string is plucked, the G string is lit; its lines lie in the recording, 34 to 49 dB below the strongest | Rightly heard. The same as C17 |
+| P9 | A ringing string is lit without a pitch | the owner's A string 10 % of its time (dev3 3 %, but then it was dark for 5 %); in 59 kinds of scenes half as long as in dev3 | `trusted` was never taught with presets. Taught so, it brought 2.8 instead of 3.5 % on the owner's guitar (tried.md) |
+| P10 | Strings below 25 Hz | lit about half of the time (up to dev3 always) | Only a preset the player makes can have them. C6 |
+| P11 | **Low tines of a mbira are missed** with a preset | sealed: missed 24.1 % (dev3 16.7), false 3.7 (5.7) | The ear refuses 22 % of the true ones and says yes to 14 % of the silent ones; no constant helps (tried.md). Together with C26 and C29: an ear taught with more tines |
 
 ## Both
 
-- **One listener instead of two.** `Crowd` with the strings of a preset given as places known from the start (nothing taught for it) had cost 8.0 against 8.8 of `Chorus` on open passages, but 10.3 against 7.7 on instruments never used before. One engine looks possible; it has to be taught for it. It would also remove 119 lines that stand twice.
 - The second stage of Chromatic has had four full rounds with today's code, the ear three (0.3.0). Another would bring little: every further net lay on the same curve, a little better with plucked strings and a little worse with muted ones, or the other way round. Two first stages side by side have a log loss of 0.1525 instead of 0.1532, for 2.5 times the work; new news (a longer look for low notes, the owner's own instruments) would bring more. The weights of the passages still can: six to twelve times for stopped strings made the electric guitar better and the classical one worse, which only playing showed.
 - **The made passages know only three guitars**: an electric one (`eg`) and the one of Iowa (`ig`) in the open sets, a classical one (`cg`) in the sealed ones. And the sealed sets of 2026-12-28 hold new passages, not new recordings: 96 to 100 % of their strokes use notes that lie in sets looked at before. The next sealed sets need instruments nobody has used.
-- **The preset listener (`Chorus`) has none of this yet**: neither the loudness of all lines together nor an ear taught with the newer passages. P3 is the same fault as C11.
 - **New sealed test passages** are needed before the next larger change: other seeds in `sittings.py` and `passages.py`. p9, ps9, tu9 and pl9 were opened on 2026-12-28 in the morning; the seeds 9401 to 9404, 9411 to 9415, 9421 and 9431 (instruments `test`) in the afternoon.
 - Never measured: a wired headset (3.5 mm) as input; since 0.3.1-dev2 also any external device: the two channels of an audio interface are added now.
-- **Two small things in both or one of the Poly listeners, seen by a reviewer on 2026-12-30, neither of them new nor heard:** `before_`, what was there before the last strike, is not emptied by `reset()` (42 sounds after a restart were heard as by a new listener, to the last digit); `Chorus` fetches the memory of its windows while it listens, `Crowd` beforehand.
 - **Small things seen in the app's bridge on 2026-12-29, none of them new:** a stream that Android silences for more than 0.4 s and gives back sounds like a stroke; when the worker falls behind, the lost pieces do too, and nobody looks at the count (`droppedSamples`); `writeAudioInt16`, the channel arguments of `writeAudioFloat` and the two levels in the row for Java have no user.

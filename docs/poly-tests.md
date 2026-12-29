@@ -164,3 +164,24 @@ Marks first, then the sounds, then the last choice; opened once. missed / false 
 | all | 788 | 11.2 / 2.6 (13.8) | **8.9 / 3.2 (12.1)** | -1.7 [-2.4 -0.9] | 14.6 |
 
 The q9 sets and the 35 real accompaniments of the test before (nobody had chosen by them) once more: 9.5 / 2.3 (11.8) to **8.3 / 2.4 (10.8)**, -1.0 [-1.6 -0.5], and 4.3 / 2.8 (7.0) to **4.0 / 2.4 (6.4)**, -0.6 [-1.0 -0.2]. No set and no instrument is proven worse. These sounds are open now.
+
+## The sealed test of 0.3.1-dev4 (2026-12-30), presets
+
+Marks first, then the sounds, then the last choice; opened once. Every clip is played with its strings as the preset. missed / false (cost), the difference to 0.3.1-dev3 with 95 %. Seeds 11511 to 11581, instruments of the kind `test` (`s11eg`: the electric guitar and others of the kind `dev`), on the owner's computer in `../audio/lab/one/tools/sealed11.py`.
+
+| | clips | 0.3.1-dev3 | 0.3.1-dev4 | | 0.3.0 |
+|---|---|---|---|---|---|
+| s11sums | 288 | 3.1 / 2.9 (6.0) | 3.3 / 2.3 (5.6) | -0.4 [-1.5 +0.6] | 6.4 |
+| s11sess | 29 | 2.6 / 1.7 (4.3) | 4.1 / 1.1 (5.2) | +1.0 [-0.6 +2.6] | 4.8 |
+| s11hands | 113 | 1.2 / 2.6 (3.8) | 1.8 / 1.1 (2.9) | -0.9 [-2.2 +0.4] | 3.9 |
+| s11pegs | 62 | 15.2 / 3.8 (19.0) | **14.9 / 1.1 (16.0)** | -3.0 [-5.4 -0.9] | 18.9 |
+| s11stop | 34 | 0.8 / 3.2 (4.0) | 2.0 / 0.9 (3.0) | -1.0 [-3.8 +1.4] | 4.1 |
+| s11tuned | 152 | 2.4 / 2.9 (5.3) | 2.5 / 1.5 (4.0) | -1.3 [-2.9 +0.3] | 5.3 |
+| s11pick | 33 | 1.6 / 3.4 (5.0) | **1.2 / 1.7 (2.9)** | -2.1 [-3.5 -0.9] | 5.2 |
+| s11bells | 128 | 6.7 / 3.2 (9.8) | 12.1 / 2.0 (14.0), **worse** | +4.2 [+0.6 +8.7] | 10.1 |
+| s11mid | 55 | 33.8 / 1.4 (35.2) | **23.9 / 0.1 (24.0)** | -11.1 [-16.9 -7.1] | 35.2 |
+| s11phone | 103 | 9.8 / 1.0 (10.8) | 9.4 / 1.1 (10.4) | -0.4 [-1.8 +1.1] | 11.0 |
+| s11eg | 129 | 2.0 / 5.9 (7.9) | **1.7 / 1.9 (3.5)** | -4.3 [-6.0 -2.9] | 8.4 |
+| all | 1,126 | 4.7 / 3.4 (8.1) | **4.9 / 1.6 (6.5)** | -1.6 [-2.2 -0.9] | 8.4 |
+
+What fell are the false strings, by half; as many are missed as before. By instrument, proven better: electric guitar 7.1 to 2.2, classical guitar 7.7 to 5.3, bass 7.8 to 3.1, ukulele 4.0 to 1.9, harp 8.5 to 4.3, two pianos 6.7 to 6.0 and 5.3 to 2.6, glasses 11.5 to 4.4, dan tranh 17.5 to 11.3. Proven worse: **mbira 22.4 to 27.8**, which is what lies behind `s11bells` (tried.md, "one listener instead of two"). These sounds are open now.
