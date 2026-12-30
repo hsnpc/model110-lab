@@ -439,6 +439,55 @@ Code: `poly/` 2,051 to **1,530 lines**, 72,935 to 61,524 learned numbers: `choru
 
 **What to learn from it.** Three faults of a change, each with a remedy at hand, and five old ones had one cause, a second listener that had been left behind. And again the score did not see what scenes showed: that a listener told of strings in a wide reach takes a hum for one of them, and that strings on others' harmonics go dark (the score does not ask for those).
 
+## Mono: a note that has ended goes (2026-12-30, 0.3.1-dev5)
+
+The owner asked why the display stays long after a note has ended. Two causes. The screen waited 360 ms, above 1150 Hz 950 ms, for a lost note to come back; that was written for an engine that lost notes for moments, and today's does not. And `Listener::remains` looks back 0.68 s and wants eight silent hops: 0.8 s after a clean cut. As it adds up logarithms, a single harmonic held by another string, a hum or a beep kept a note for seconds (M9).
+
+Now the screen waits 150 ms, for reports that come late, and `PitchMeter::stopped` tells an end by itself. From the last 31 hops of the first 12 harmonics it knows how fast each was dying, so how strong it ought to be now. A note was stopped if hardly anything of that is left: every lost harmonic lies 15 times below what was to be expected, or out of sight; they made up 85 % of the note; there are at least two; and all falls multiplied exceed 15. `remains` stays for everything else.
+
+| From the end to the last report of the engine: median; 9 in 10; longer than 1 s | dev4 | dev5 |
+|---|---|---|
+| 60 made notes, cut off | 0.80; 1.14 s; 13 % | **0.29; 0.95 s; 5 %** |
+| 57 stopped by a hand | 0.88; 2.20; 42 % | **0.31; 0.87; 5 %** |
+| 25 real stops by the hand on five guitars, recorded by a phone | 1.00; 1.74; 52 % | **0.34; 0.45; 8 %** |
+| 58 cut off in a room that hums | 0.78; 1.07; 16 % | **0.33; 0.99; 10 %** |
+| 59 stopped while other strings ring | 2.37; 5.52; 76 % | **0.78**; 5.44; 47 % |
+| 322 recorded notes cut off, medians: below 320 Hz; 320 to 640; above 1150 | 0.80; 0.70; 0.72 s | **0.30**; 0.63; 0.72 s |
+| a string stopped beside a metronome that ticks; beeps; plays a key: medians | 1.09; 1.58; 0.77 s | **0.35; 0.64; 0.43 s** |
+| the same low note on the screen, until it begins to go dim | 1.15 s | **0.47 s** |
+| **sealed**, new seeds, 60 a kind: cut; hand; others ring; hum: medians | 0.81; 0.86; 1.79; 0.76 s | **0.30; 0.34; 0.69; 0.30 s** |
+| **sealed**, 22 real stops in GuitarSet, all of them strummed chords | 0.52 and 0.94 s | 0.39 and 0.74 s |
+
+| Tried | Result |
+|---|---|
+| counting the harmonics that vanish | ended notes that went on |
+| all together fall faster than 50 dB a second | the recorded notes 5.7 instead of 1.35 % blank: a string dies that fast by itself at first |
+| **each harmonic against its own pace** (Codex's idea) | kept |
+| a fall of 3 times within 3 hops, weighed by energy | cut notes gone after 0.27 s, real stops after 0.24, and the thirteen sets, the scenes and 1,300 beating pairs as before. **It was wrong all the same.** Three reviewers and Codex thought up sounds against the rule itself: a string brushed by a sleeve that rings on 15 dB softer, a singer's next vowel, a slide in "strong", beats of 0.12 Hz. Of 288 such sounds it showed 81.4 % rightly, dev4 93.8 |
+| **15 times, and 12 hops to fall** | kept. Reckoned (`end/tools/beat_theory.py`): beats of two strings take a harmonic down by at most 3.4 times in so many hops, whatever their speed; 400 groups of three strings drawn at random by 7. Codex built one of three that reaches 25: one harmonic of it, and one alone does not decide |
+| **a harmonic that would not be missed has no vote** | kept. Without it weak harmonics seem to stay, and the deeper fall costs a quarter of a second |
+| **falls multiplied**: a harmonic out of sight counts by as much as it must have fallen at least | kept: in a noisy room 0.30 instead of 0.44 s |
+| two sums, energy and votes, instead of one share by the root of the size | no better, a line longer |
+| one harmonic alone may decide | high notes gone after 0.36 instead of 0.76 s, but 2 to 8 of 150 beating pairs more are lost: harp, marimba and fortepiano carry nearly all their sound in one harmonic, which lies 30 dB down for 0.2 s between two beats. Out; tones with one harmonic end as slowly as before (open.md M10) |
+| **what stands there now speaks for the note, though it lay in a valley before** (Codex) | kept. Without it 27 of 60 pairs were lost that Codex had tuned to a standstill just in the valley of the first harmonic; tuned to a standstill anywhere, 0 of 160 |
+| **right after a note `creep` may begin another in "strong" too** | kept, for 0.34 s. Slides 92.8 to 95.4 % right. Allowed for 0.7 or 1 s it is 96.8 %, but a fan that starts just then is shown for a second |
+| looking whether new tone has come up, as in a bend | the same gain for six lines more, out |
+| 7 hops before the fall instead of 10, to catch notes shorter than 0.4 s | 7.6 instead of 0.9 s of Codex's 33 sounds lost |
+
+Worse, or not as good as was asked beforehand (`end/marks.md`):
+
+- **Tones with one harmonic, faint notes and notes shorter than 0.4 s go as slowly as before** in the engine (0.6 to 0.8 s; open.md M10). On the screen the high ones go 0.8 s sooner than they did, because of the shorter wait.
+- **Real chords, strummed and stopped again and again**, hardly go sooner, seen only when the seal was broken: the rule needs a note for half a second since its last stroke before it can tell a stop (M10). In fast playing that keeps the display calm.
+- **A string stopped while others ring on its harmonics**: half of them still stay longer than a second (0.5 s and 15 % had been asked; M11).
+- Of the 288 sounds thought up against the rule 93.7 % are shown rightly instead of 93.8: a singer's quick change of vowel leaves the display blank for 1.5 s in one of 20 scenes, and so does a tone that sinks by more than 23 dB in a third of a second and goes on.
+- The sets show more blank: `native` 1.35 to 1.58 %, `vary` 10.9 to 12.9, `order` 9.2 to 10.7. All of it lies after the player's own stop: nothing was lost in 3,247 notes as long as they were above -32 dB, nothing in 440 s of the owner's guitar as long as the string stood 9 dB above the noise (`end/tools/natclass.py`, `ownclass.py`). Where the string had been stopped the old engine named it for another second, and the sets count that as right.
+- When a string is damped half a second before it is plucked again, the display goes out in between. Damped for 0.3 s or less it does not.
+- 48 lines more in the engine; 25 had been allowed.
+
+Code: Mono 1,291 to 1,339 lines (51 more, 3 fewer); the screen 3 more, 9 fewer. Time for a hop: no difference (1.16 ms on the owner's PC).
+
+**What to learn from it.** Sets and scenes hold what went wrong before, not what a new rule can do wrong. The first form passed every one of them. Before a rule goes into the app, somebody who did not make it has to think up sounds against that very rule, and again after it was mended: the second attack found the standstill and the fan.
+
 ## The app and its surroundings
 
 - A screen recording on the same phone weakens what the microphone hears. Two "misses" reported that way were none.

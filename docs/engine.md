@@ -40,12 +40,13 @@ A note can appear or change in three ways:
 |---|---|---|
 | `answer` | after a strike: from 80 ms after it, for at most 0.7 s | 0.70 |
 | `live` | a shown note is replaced by a better one | 0.60, and ahead by 1.0 in log odds |
-| `creep` | sound that comes without a pluck (winds, bows, slurs) and was not there in the last 1.3 s; from 0.3.1-dev2 on also while a weak rise still waits for its answer | 0.80; with noise blocking "strong" this way is closed while nothing is shown |
+| `creep` | sound that comes without a pluck (winds, bows, slurs) and was not there in the last 1.3 s; from 0.3.1-dev2 on also while a weak rise still waits for its answer | 0.80; with noise blocking "strong" this way is closed while nothing is shown, except (from 0.3.1-dev5 on) for 0.34 s after a note was last heard, for slurs |
 
 - A string that is struck again may not look like new sound. `PitchMeter::wentOn` follows its phases through the strike and tells how probably it simply went on ringing.
 - **A knock may drown a note** (from 0.3.1-dev2 on). A finger on the phone's glass is 30 to 45 dB louder than a string. As long as a pluck-like rise and an older note are both in the look, silence does not count against the note, but only for 0.7 s after it was last heard in a look without a knock: a row of knocks, like the ticks of a metronome, is no excuse for longer. What is left of a note is always compared with the noise of the very same look.
 - **A weak rise (below 1.00) is no pluck.** What it says of the shown note, or of one of its first twelve harmonics, is taken for that note swelling and changes nothing. (From 0.3.1-dev2 on. Before, the note itself began anew at every such rise, and all harmonics counted; far up every third pitch lies on one by chance.)
-- Whether a note is over is decided by `remains`, which takes 12 harmonics together. Eight hops (0.19 s) with nothing left end it.
+- Whether a note is over is decided by `remains`, which takes 12 harmonics together. Eight hops (0.19 s) with nothing left end it. As it looks back 0.68 s, that is 0.8 s after the end.
+- **A note that was stopped goes sooner** (from 0.3.1-dev5 on). `PitchMeter::stopped` compares each of the first 12 harmonics with what it ought to be by now, had it gone on dying at its own pace, and a quarter of a second after they have fallen 15 times below that the note goes. Beats cannot do it: in so many hops two strings take a harmonic down by at most 3.4 times. A harmonic that would not be missed, because it lies near what can be seen, has no vote; what still stands speaks for the note; one harmonic alone does not decide.
 - The gate counts **only for the beginning of a note**. A note that is shown is not cut off when it gets much softer.
 
 `mono/pitch_meter` measures how high the note is, nothing else.

@@ -10,7 +10,7 @@
 | `cpp/android_jni_bridge.cpp` | microphone (Oboe), the factor in front of the engine, and the row of numbers that goes to Java for every frame |
 | `cpp/realtime_tuner.cpp` | the queue between the threads of the phone |
 | `java/.../Frame.java` | reads that row of numbers. If you add a value to a frame, change both ends |
-| `java/.../Tuner.java`, `BasicScreen`, `Stage`, `Place` | Basic: logic, screen, drawing, layout. The twelve notes and their octave (Chromatic) stand in `Tuner` and serve both screens |
+| `java/.../Tuner.java`, `BasicScreen`, `Stage`, `Place` | Basic: logic, screen, drawing, layout. A note leaves the screen of Mono 150 ms after its last report (`LATE`, for reports that come late; up to 0.3.1-dev4 360 ms, above 1150 Hz 950). The twelve notes and their octave (Chromatic) stand in `Tuner` and serve both screens |
 | `assets/art/` | the drawings of the instruments in Basic, and since 0.3.0 the small keyboard of Chromatic; the names of their groups are what the code looks for (`Art.java`) |
 | `java/.../ProTuner.java`, `ProScreen`, `ProPages`, `ProPlace`, `Meter`, `Strings` | Pro |
 | `java/.../Tones.java` | Poly in Chromatic: which tone keeps which place on the screen |
