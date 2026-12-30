@@ -488,6 +488,79 @@ Code: Mono 1,291 to 1,339 lines (51 more, 3 fewer); the screen 3 more, 9 fewer. 
 
 **What to learn from it.** Sets and scenes hold what went wrong before, not what a new rule can do wrong. The first form passed every one of them. Before a rule goes into the app, somebody who did not make it has to think up sounds against that very rule, and again after it was mended: the second attack found the standstill and the fan.
 
+## Mono: short notes and damped chords go as well, and what still sounds comes back (2026-12-31, 0.3.1-dev6)
+
+The owner asked to mend what dev5 had left: notes stopped within half a second of their stroke, and chords of an accompaniment that are strummed and damped again and again, still stood for 0.8 s. **One cause.** `PitchMeter::stopped` wanted 10 hops in which the note rings, 12 in which it falls and 9 in which it stays away, all after its adoption: 0.74 s. In real accompaniment the last stroke lies 0.10 to 0.50 s before the end (0.23 in the middle), and a very short note is adopted only after it has ended.
+
+What changed, all in the engine:
+
+- **A young note is asked only for the hops there are, two at least**, and at its beginning the meter looks up in the ring what its harmonics did since the stroke. The fall keeps its 12 hops, so nothing goes dark earlier than 0.6 s after its stroke.
+- **The pace is carried on in proportion**: `expected = low * (low / high) ^ (7 / (hops known before the fall - 1))`, for young and old notes alike, instead of the square root.
+- **The energy has to go too**: each harmonic's size divided by its number, squared and added up, has to fall to a tenth of what was expected.
+- **What was there before the note is not left of it.** `under_` is the quietest of the three seconds before its first stroke, a hum that was shown as a note included. A harmonic as loud as that (0.7 to 1.5 times) is not counted as standing; it may be hidden, as by noise, but does not hold the note.
+- **When a note was stopped, what still sounds may take its place** (`resume`). Until now nothing could begin that was not new in the last second, so a string that rang on under a knock, a voice or a stopped note stayed dark until its next stroke. For a second after a stop the last 0.27 s are compared with the loudest of the three seconds **before that note began**; where the last four strings struck have harmonics, with what stood there before *them*. What comes up may be five times softer than the note at its loudest, and 20 dB more after a second; another string that rings on as loud as before may be as soft as it likes. It may be the same note: then the decision is taken back. In "strong" this replaces the allowance of dev5.
+
+| Median; 9 in 10, from the end to the last report of the engine | dev5 | dev6 |
+|---|---|---|
+| 60 scenes a kind: a note cut off 0.08 to 0.6 s after its stroke | 0.79; 0.96 s | **0.40; 0.50** |
+| the same, damped by the hand, a soft rest rings on | 0.79; 1.33 | **0.39; 0.62** |
+| chords strummed and damped again and again | 0.76; 1.02 | **0.40; 0.73** |
+| real accompaniment (60 recordings of GuitarSet, 27 minutes, by microphone, the pickup of every string as the truth), 39 ends followed by more than 0.6 s of silence | 0.64; 1.12 | **0.31; 0.57** |
+| there, how much of the silence from 0.45 s after an end on something stands | 69 % | **22 %** |
+| **sealed**, opened once: 40 scenes a kind, cut; damped; chords | 0.79; 0.97, 0.78; 1.29, 0.58; 1.10 | **0.38; 0.49, 0.38; 0.77, 0.39; 0.74** |
+| **sealed**, 36 more recordings, 33 ends; something stands in the silence | 0.75; 0.92, 66 % | **0.38; 0.69, 25 %** |
+| short notes laid into the owner's own room; something else (its hum) stands, of 347 s | 0.77; 1.14, 2.6 s | **0.45; 0.98**, 0.3 s |
+| on the screen, the last of some short notes | 1.0 to 1.2 s | **0.73** |
+
+| What still sounds, and what does not | dev5 | dev6 |
+|---|---|---|
+| ordinary playing in a room that hums (`ordinary9.py`: guitar, ukulele, voice, bow, scales, strums), 252 damped sounds: how many stand for more than a second, standard; "strong" | 39; 6 | **2; 1** |
+| a string under one to three louder ones that are struck and damped over it: shown afterwards | 2 % of the time | **75** |
+| the same with a string that was tuned before | 0 % | **75** |
+| a string while somebody speaks | 33 % | **49** |
+| held tones that suddenly become 14 to 32 dB softer | 83 % | **97** |
+| strings whose high harmonics alone are damped: dark | 39 of 632 s | **0** |
+| **sealed**, 320 scenes of sounds that go on: more darkness than dev5 | | **0.0 s**, no scene worse |
+
+| Tried | Result |
+|---|---|
+| a second, shorter fall of 4 hops beside the one of 12 | ends after 0.28 s. **But the display flickers**: with a stroke every 0.7 s it went dark in 100 of 140 pauses, now in none |
+| the meter begins to follow the pitch at the stroke, too (nine lines fewer) | the attack spoils the pitch: settled within 2 cents after a turn of the peg 91.0 instead of 97.3 %, `glide` 12.5 instead of 9.5 % beside |
+| the square root of dev5 for the pace of a young note | 12 of 3,247 recorded notes let go at -20 to -32 dB (pizzicato of a double bass): what falls fast from the first hop on proves nothing. The same remedy saved strings under a knock |
+| votes of the harmonics alone | **a string whose high harmonics are damped while the first rings on goes dark**: a hand beside the bridge. Found by Codex and by a reviewer; `dev5` did it too, once in 25 such strings, the first form once in 4. With the energy never (0 of 266) |
+| energy alone, without votes | twice as many of the 288 older sounds lost |
+| the energy has to fall to a hundredth | a hum at the first harmonic held the note for good: in a room that hums near the pitch of the string 68 of 252 damped sounds stood for more than a second, `dev5` 39 (Codex, eighth time, with ordinary sounds only). A tenth is enough (0 of 240 strings with damped highs go dark, `dev5` 18) |
+| the loudest of the three seconds before is not left of the note | soft notes after a quick run went dark: right 56 instead of 99 % of the time |
+| the same, but it only hides, as noise does | right again, but chords struck again and again hid each other: 25 instead of 16 % of them stood for more than half a second |
+| **the quietest of them hides and does not count** | kept: 3 of the 252, everything else as before; 80 rows of beating courses struck in turns the same as `dev5` |
+| all that is softer than before the note counts as the old sound | a string struck where a tone of its own pitch had sounded for seconds went dark half a second later, 2 of 25 recordings. Only what is **as loud** as before counts: 1 of 25, and 1 of 120 made scenes (`overtone.py`) |
+| a harmonic that stays steady within 1.5 times is still there (Codex) | kept muted short notes for 0.85 instead of 0.54 s (9 in 10); what it saved comes back by `resume`. Out |
+| the whole sound has to fall by 20 dB (Codex) | saves some chords, because the old name stays while other strings ring: right names lost 4 s fewer, wrong ones 5 s more in 27 minutes. Out |
+| **asking what else sounds**, in the hop of the let-go, at every end | pull-offs, trills, strings under a voice come up at once. **But a hum was accepted again every eight hops, for ever** (Codex): `remains` said it is gone, the question said it is there. Now only after a stop |
+| what sounds, compared with the quietest the room has been | two fans in turns, a beating hum: taken up 42 times in a row (Codex, second time) |
+| compared with the look just before the note, without the harmonics of the string shown before | a steady hum of 180 Hz under strings of 90 and 196 Hz came up after them, 40 of 41 times (Codex, third time). With the quietest from before that string put back: none of these, but a hum that beats, 19 of 19, and an old tone kept a new one away (Codex, fourth time) |
+| **compared with the loudest of the three seconds before; beneath the strings struck of late, with what was there before them** | kept. None of 92 steady or beating hums that were there before the playing (`dev5` 10). And a string under one to three louder ones is shown afterwards in 52 % of the time instead of 21, when four strings are remembered and not one; six are no better than four |
+| the same, for all that is shown, and without an end | a hum shown as a note and then struck at its own pitch counted as a string from then on, and so did strings from before a long rest: the hum came up after the next note in 83 of 109 such sounds (Codex, sixth time). A string struck there gets a memory of its own, and a second of silence empties it: 3 of 109. Its **room** must not be made anew with it: a string struck where a tone had sounded for seconds then went dark too early, 20 of 32 (Codex, seventh time) |
+| for 0.34 s, five times softer at most | **a held tone that suddenly becomes 14 to 32 dB softer stays dark until the next stroke**: 4 of 24, in `dev5` as well. For a second, the softer the later: 0 of 24, and nothing else moved in real playing, in noise or in the owner's room |
+| **another string that rings on as loud as before may be as soft as it likes** | kept: 75 instead of 52 %. Without "another" the soft rest of a string struck twice and then damped stood for 1.9 instead of 0.5 s |
+| in "strong", only what has stood there all the time since the stop | keeps out a fan that begins in that second; but a string in a valley between two beats stays dark for good. Out |
+
+Worse, or not as good as was asked beforehand (`short/marks.md`):
+
+- **Darkness while strings sound** in real accompaniment: 1.47 to 2.00 % of the time, 45 to 83 gaps (1.67 % and 50 had been allowed; sealed 1.55 to 1.86, 31 to 46). By the pickups: of 31 s newly dark no string sounds in 16, the named string had ended in 6.5, and it sounds in 6.8, 5.4 of them within 0.15 s of its new stroke, which always takes that long to be recognized and was only covered by the old name. Names of strings that ended long ago and darkness together became less (112 to 95 s; sealed 74 to 65).
+- **A chord struck 0.2 to 1 s after a damped one is named late**: rightly in 68 instead of 75 % of its time, a wrong name in 10 instead of 15, nothing in 22 instead of 10 (open.md M13).
+- With short notes a second apart the display goes dark between the strokes, in 134 of 140 pauses instead of 53. That is what was asked for; up to 0.7 s it stays as calm as before.
+- A string struck again within half a second and 24 dB or more softer is dark for 0.3 to 0.5 s (3 of 60 scenes), and so is a tone that falls to a far softer level in its first moments.
+- `native` 1.58 to 2.12 % blank: 0.7 s in two notes at -20 to -26 dB (pizzicato of a double bass), 0.2 s down to -32, the rest below.
+- A slide in "strong" is followed as badly as before dev5 (92.8 instead of 95.4 %): its allowance let a fan in and is gone.
+- A hum or a fan that begins while strings are played (open.md M12). A string struck where a tone of its own pitch had sounded for seconds, as with the guide tone: 1 of 25 recordings and 1 of 120 scenes go dark too early.
+- The middle of the cut notes is 0.40 s; 0.35 had been asked.
+- **86 lines more in the engine; 20 had been allowed.** About 25 of them let the short notes go, the rest brings back what still sounds and keeps hums out of it. The chords of Guitar-TECHS that were to be part of the sealed test said nothing: no chord in those 16 recordings is stopped.
+
+Code: Mono 1,339 to 1,425 lines. Time for a hop: 2.36 ms in accompaniment as before, 0.98 instead of 0.92 with short notes, 1.27 instead of 1.34 with chords (owner's PC); the longest hop is no longer than before.
+
+**What to learn from it.** Letting go sooner turns a wrong name into darkness, and darkness is a miss when something still sounds. Three people who attacked the first form said the same in different words ("nothing brings back a string that is still ringing"), and that remark was worth more than the rule itself: it mended a fault that every version had. The mending then had faults of its own, a new one each time it was attacked, eight times over, and no set and no scene had shown any of them. As long as each was mended for itself, the next was waiting; when the memory behind them was made anew ("what stood there before, and what has been struck since"), most of them went together, and something was won that nobody had asked for. Attack, mend, attack again; when several faults point at one place, rebuild that place; and ask for **ordinary** sounds as well: the one attack that was told to stay with tuning, scales and chords in a humming room found the fault that mattered most.
+
 ## The app and its surroundings
 
 - A screen recording on the same phone weakens what the microphone hears. Two "misses" reported that way were none.

@@ -95,17 +95,21 @@ def run(cpp):
             d, n = d + int((a[:, [4, 5]] != b[:, [4, 5]]).any(1).sum()), n + len(a)
     say(d == 0, f'Mono with another A4: {d} of {n} moments have another frequency')
 
-    # a stopped string has to go, two that beat have to stay
-    late, held, q = [], [], np.random.default_rng(111)
+    # a stopped string has to go, soon after its stroke as well, two that beat have to stay
+    late, soon, held, q = [], [], [], np.random.default_rng(111)
     for _ in range(8):
         hz, beat, seed = float(np.exp(q.uniform(np.log(80), np.log(600)))), float(np.exp(q.uniform(np.log(.4), np.log(3)))), int(q.integers(1 << 30))
         one, two = (string(np.random.default_rng(seed), f, 2.7) for f in (hz, hz + beat))
-        x, y = scene(q, [], 3.0), scene(q, [], 3.0)
+        x, y, z = (scene(q, [], 3.0) for _ in range(3))
         x[-len(one):] += (one * np.clip((1.23 - np.arange(len(one)) / SR) / .03, 0, 1)).astype('<f4')       # over at 1.5 s
         y[-len(one):] += (.5 * (one + two)).astype('<f4')
-        late.append(max([h[0] / SR for h in e.play(x, SR) if any(z[0] for z in h[3])], default=0) - 1.53)
+        z[SR:] += (one[:2 * SR] * np.clip((.2 - np.arange(2 * SR) / SR) / .03, 0, 1)).astype('<f4')         # over at 1.2 s; strikes are known only from 0.4 s after the start on
+        last = lambda sound: max([h[0] / SR for h in e.play(sound, SR) if any(t[0] for t in h[3])], default=0)
+        late.append(last(x) - 1.53)
+        soon.append(last(z) - 1.2)
         held.append(judge(e.play(y, SR), [(hz + beat / 2, .3)], near=30)[0])
-    say(np.median(late) < .5 and max(late) < 1.2 and np.mean(held) > 97, f'Mono, 8 stopped strings: gone after {np.median(late):.2f} s, the last after {max(late):.2f}; 8 pairs that beat: shown {np.mean(held):.1f} % of the time')
+    say(np.median(late) < .5 and max(late) < 1.2 and np.median(soon) < .6 and np.mean(held) > 97,
+        f'Mono, 8 stopped strings: gone after {np.median(late):.2f} s, the last after {max(late):.2f}; 0.2 s after their stroke: {np.median(soon):.2f}, {max(soon):.2f}; 8 pairs that beat: shown {np.mean(held):.1f} % of the time')
 
     # several at once
     C, F, M = [], [], []
