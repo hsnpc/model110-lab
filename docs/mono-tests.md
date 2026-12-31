@@ -33,20 +33,22 @@
 
 A note is right within 60 cents of the frequency that really sounded (50 cents in `strings`, `fresh` and `seq`, where other strings are near); everything else is wrong, a semitone beside it as well as an octave. The label of a recording counts nothing. For 23 notes two answers count as right, because the sound alone does not settle which one is the pitch, as with bells (third column of `truth.txt`).
 
-## Baseline (0.3.0, in every figure that of 0.2.1) beside the old engine (0.1.1-dev18)
+## Baseline (0.3.1) beside 0.3.0 and the old engine (0.1.1-dev18)
 
-| | dev18 | 0.2.1 |
-|---|---|---|
-| 3,247 notes: right / blank | 87.9 / 10.5 % | 97.2 / 1.4 % |
-| of these C0 to B1: a wrong note for 0.1 s or more | **2.9 %** | 8.6 % |
-| of these C6 to C8: until it is shown | **71 ms** | 95 ms |
-| while other strings ring: right | 65.4 % | 99.8 % |
-| error while turning | 2.5 cents | 1.1 cents |
-| beats, worst tenth | 14.6 cents | 2.7 cents |
-| 3,247 notes: a wrong note for 0.1 s or more | 5.1 % | 4.1 % |
-| the owner's guitar: right / wrong | 63.3 / 7.7 % | 88.9 / 0.26 % |
+0.3.0 has the figures of 0.2.1 to the last digit.
 
-In bold: the two things the old engine did better. Its other figures are in `baseline/mono-dev18.json`.
+| | dev18 | 0.3.0 | 0.3.1 |
+|---|---|---|---|
+| 3,247 notes: right / blank | 87.9 / 10.5 % | 97.2 / 1.4 % | 96.5 / 2.1 %, see below |
+| of these C0 to B1: a wrong note for 0.1 s or more | **2.9 %** | 8.6 % | 8.6 % |
+| of these C6 to C8: until it is shown | **71 ms** | 95 ms | 95 ms |
+| while other strings ring: right | 65.4 % | 99.8 % | 99.8 % |
+| error while turning | 2.5 cents | 1.1 cents | 1.1 cents |
+| beats, worst tenth | 14.6 cents | 2.7 cents | 2.7 cents |
+| 3,247 notes: a wrong note for 0.1 s or more | 5.1 % | 4.1 % | 4.1 % |
+| the owner's guitar: right / wrong | 63.3 / 7.7 % | 88.9 / 0.26 % | 87.1 / 0.00 %, see below |
+
+0.3.1 lets go of a dying or stopped note sooner, and `native` and `vary` count that as blank ("Take care"). In bold: the two things the old engine did better. Its other figures are in `baseline/mono-dev18.json`.
 
 ## Going down to single sounds
 
@@ -56,7 +58,7 @@ In bold: the two things the old engine did better. Its other figures are in `bas
 
 - **One clip is not nothing, but not much.** In `native` one clip is 0.03 points, in C6 to C8 already 0.19. `check` marks every change above 2 % of the figure (or 0.05), so a single clip can make a line "worse". Look at the clips before you believe a mark, in either direction.
 
-- **`native`, `vary` and `order` count the time after the player's own stop as sounding**, so an engine that lets go of a stopped note sooner looks worse there: 0.3.1-dev5 by 0.2, 2.0 and 1.5 points of blank, 0.3.1-dev6 by 0.7, 1.9 and 1.3, and hardly any of it was a note one could still hear well (tried.md). Judge by how loud the note still was.
+- **`native`, `vary` and `order` count the time after the player's own stop as sounding**, so an engine that lets go of a stopped note sooner looks worse there: 0.3.1-dev5 by 0.2, 2.0 and 1.5 points of blank, 0.3.1 by 0.7, 1.9 and 1.3, and hardly any of it was a note one could still hear well (tried.md). Judge by how loud the note still was.
 - **No set measures how long a note stays after its end.** `lab.quick` looks at a few cut strings, some of them cut soon after their stroke; the scenes of 2026-12-30 lie on the owner's computer: long notes in `audio/lab/end/bench` (`run2.py`), short notes and damped chords in `audio/lab/short/bench` (`short/tools/run3.py`), 60 real accompaniments with the pickup as the truth (`short/tools/comp.py`). So do some 500 sounds against a wrong end (`end/tools/on.py`, `cases.py`, `standstill.py`; `short/tools/cases3.py` to `cases6.py`, `codex1.py`, `swell.py`, `rings.py`, `repeat.py`, `noisy.py`): brushed strings, vowels, slides, pedals, courses tuned to a standstill, hums that beat, a quiet string under louder ones. Use them before you touch `remains`, `stopped` or `creep`.
 - **Do not judge by `native` alone.** Every engine hears single notes well. The differences show when other strings ring, while tuning and in a noisy room.
 - **Look at the registers, not only at the total.** What goes wrong in the lowest octave disappears in the average.

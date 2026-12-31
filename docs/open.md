@@ -1,8 +1,8 @@
 # What is still wrong
 
-State: app 0.3.0, on the test track since 2026-12-29. What is called 0.2.2-dev1 to dev3 were test builds of 2026-12-28 on the way there, local branches of the app, never released; dev3 is dev2 with less code and its second stage taught anew, and 0.3.0 has the code of dev3 and both nets taught again. The heaviest first within each part. "Idea" means: not tried. Bring this list up to date whenever something is solved or found.
+State: app 0.3.1, on the test track since 2026-12-31. It holds everything that is told below of 0.3.1-dev1 to dev5. What is called 0.2.2-dev1 to dev3 were test builds of 2026-12-28 on the way there, local branches of the app, never released; dev3 is dev2 with less code and its second stage taught anew, and 0.3.0 has the code of dev3 and both nets taught again. The heaviest first within each part. "Idea" means: not tried. Bring this list up to date whenever something is solved or found.
 
-**0.3.1-dev1** (test build of 2026-12-29, not released; tried.md, "an ear that reads the sound itself") has another ear in Chromatic. The rows below give the figures of 0.3.0; what it changed in them:
+**0.3.1-dev1** (test build of 2026-12-29; tried.md, "an ear that reads the sound itself") has another ear in Chromatic. The rows below give the figures of 0.3.0; what it changed in them:
 
 | | 0.3.0 | 0.3.1-dev1 |
 |---|---|---|
@@ -18,7 +18,7 @@ State: app 0.3.0, on the test track since 2026-12-29. What is called 0.2.2-dev1 
 | C11 the owner's strums: 658 Hz stands, of 48 s; cost | 4.9 s; 9.2 | **0.1 s; 1.6** |
 | C9 wrong tones a minute of tone, in 28 sets of guitar scenes | 3.9 | 3.1 |
 
-**0.3.1-dev2** (test build of the same evening, not released; tried.md, "the gain in front of the engine stands still") took the moving gain away, which all three listeners had heard as strokes (this was C23). Beside 0.3.1-dev1:
+**0.3.1-dev2** (test build of the same evening; tried.md, "the gain in front of the engine stands still") took the moving gain away, which all three listeners had heard as strokes (this was C23). Beside 0.3.1-dev1:
 
 | | 0.3.1-dev1 | 0.3.1-dev2 |
 |---|---|---|
@@ -27,7 +27,7 @@ State: app 0.3.0, on the test track since 2026-12-29. What is called 0.2.2-dev1 
 | M7 short percussive notes struck again at another pitch: end beside the pitch | 0.2 % | **1.8 %, worse**, proven |
 | C26 mbira, hand chimes in Chromatic, missed | 45.2, 21.1 % | **54.1, 30.8 %, worse**, proven |
 
-**0.3.1-dev3** (test build of 2026-12-30, not released; tried.md, "the ear of Chromatic taught anew behind the still gain") has the code of dev2 and one new file of learned numbers. Mono and presets hear as in dev2, to the last digit. Beside 0.3.1-dev2, Chromatic:
+**0.3.1-dev3** (test build of 2026-12-30; tried.md, "the ear of Chromatic taught anew behind the still gain") has the code of dev2 and one new file of learned numbers. Mono and presets hear as in dev2, to the last digit. Beside 0.3.1-dev2, Chromatic:
 
 | | 0.3.1-dev2 | 0.3.1-dev3 |
 |---|---|---|
@@ -38,7 +38,7 @@ State: app 0.3.0, on the test track since 2026-12-29. What is called 0.2.2-dev1 
 | C16 lines of a hum that stand as tones; wrong tones in those rooms | 33 s; 1.54 per 100 | 37 s; 1.70, a little worse, not proven |
 | C28 the pitch a turned string has just left | 11 s in 72 clips | 15 s, **a little worse** |
 
-**0.3.1-dev4** (test build of 2026-12-30, not released; tried.md, "one listener instead of two") hears presets with the listener of Chromatic. Mono and Chromatic hear as in dev3, to the last digit. Beside 0.3.1-dev3, a preset chosen:
+**0.3.1-dev4** (test build of 2026-12-30; tried.md, "one listener instead of two") hears presets with the listener of Chromatic. Mono and Chromatic hear as in dev3, to the last digit. Beside 0.3.1-dev3, a preset chosen:
 
 | | 0.3.1-dev3 | 0.3.1-dev4 |
 |---|---|---|
@@ -60,11 +60,11 @@ State: app 0.3.0, on the test track since 2026-12-29. What is called 0.2.2-dev1 
 | M6 | A quiet string goes blank while it still rings | the owner's guitar: blank 10.8 % of the time | Mostly after the tone has sunk into the noise of the room |
 | M7 | **A short percussive note keeps the pitch of its attack** (since 0.3.1-dev2) | `jump`, notes of a tenth of a second: 1.8 % end more than 8 cents beside the pitch, 3.2 % are never answered (0.2 and 1.4 with the moving gain): xylophone, pizzicato, kalimba above 500 Hz | The pitch meter weighs a harmonic by its greatest strength and forgets 20 dB a second. The attack is no longer pressed down, so it outweighs what follows. Forgetting 40 dB a second cures it and lets slow beats wander (tried.md): what is wanted is something that tells an attack from a beat. Idea: only a strength that lasted for three hops counts as the greatest; the crest of a slow beat does, an attack does not |
 | M8 | Low brass and bowed basses: what the false strokes used to mend | below 160 Hz a wrong note for 0.1 s or more in 66 of 772 clips instead of 50 (`native` through the microphone path; past the gain it had always been 65; above 160 Hz 68 instead of 75 of 2,475); a soft note over held low brass (68 clips of `over`) is never shown in 52 % instead of 36 %, over other low notes as often as before | A wrong first answer on a short low note is no longer asked again by chance. Begin with M1 |
-| M9 | A beep or a tick that lies on a harmonic looks like the note, and so does a hum. Mended for the most part in 0.3.1-dev5, for a hum that was there before the note in dev6 | a string stopped while a metronome beeps: gone after 1.58 s, now 0.58 (`gain/tools/ticks.py` on the owner's computer). Ordinary playing in a room that hums near the pitch of a string: 39 of 252 damped sounds stood for more than a second with dev5, now 2 (`short/tools/ordinary9.py`) | `remains` adds up logarithms, so one loud place outweighs eleven silent ones. `PitchMeter::stopped` asks for what is missing and does not count what was there before the note; a beep that comes later it cannot tell from the note |
-| M10 | **Tones with one harmonic that stands clear end slowly**, faint notes too. (Notes stopped within half a second of their stroke: mended in 0.3.1-dev6) | 0.6 to 0.8 s after the end, others 0.3 s: flute, harp, marimba, high strings | They end the old way, by `remains`, and then `resume` is not asked, so a string that rings on below them stays dark. Allowed to decide alone, one harmonic loses 2 to 8 of 150 beating pairs more (tried.md). Idea: let it decide alone, but only after longer than a valley between two beats can last |
+| M9 | A beep or a tick that lies on a harmonic looks like the note, and so does a hum. Mended for the most part in 0.3.1-dev5, for a hum that was there before the note in 0.3.1 | a string stopped while a metronome beeps: gone after 1.58 s, now 0.58 (`gain/tools/ticks.py` on the owner's computer). Ordinary playing in a room that hums near the pitch of a string: 39 of 252 damped sounds stood for more than a second with dev5, now 2 (`short/tools/ordinary9.py`) | `remains` adds up logarithms, so one loud place outweighs eleven silent ones. `PitchMeter::stopped` asks for what is missing and does not count what was there before the note; a beep that comes later it cannot tell from the note |
+| M10 | **Tones with one harmonic that stands clear end slowly**, faint notes too. (Notes stopped within half a second of their stroke: mended in 0.3.1) | 0.6 to 0.8 s after the end, others 0.3 s: flute, harp, marimba, high strings | They end the old way, by `remains`, and then `resume` is not asked, so a string that rings on below them stays dark. Allowed to decide alone, one harmonic loses 2 to 8 of 150 beating pairs more (tried.md). Idea: let it decide alone, but only after longer than a valley between two beats can last |
 | M11 | **A string stopped while others ring on its harmonics stays** | made scenes: gone after 0.78 s, 47 % after more than 1 s (up to dev4 2.37 s, 76 %) | What other strings hold speaks for the note. The question of M3 and M5 again: whose harmonics are these? |
-| M12 | **A hum or a fan that begins while strings are played may be shown after them** (since 0.3.1-dev6), in "strong" as well | made scenes: a hum on a harmonic of one of the last strings, begun after the first stroke, 14 of 14 (0.3.1-dev5: 4); a fan that begins within a second after a stopped note. A hum that was there before the playing, steady or beating: 0 of 92 (0.3.1-dev5: 10) | `resume` takes it for a string: it began when strings began, and it still sounds. In the owner's own room, with its hum of 66.7 Hz, something else stood for 0.3 of 347 s after short notes (0.3.1-dev5: 2.6). `short/tools/hums.py`, `noisy.py`, `ownshort.py` on the owner's computer |
-| M13 | A chord struck 0.2 to 1 s after a damped one is named late (since 0.3.1-dev6) | real accompaniment: named rightly in 68 % of its time, 75 with 0.3.1-dev5; a wrong name 10 %, 15; never named rightly 8 of 98 such strokes, 4 (`short/tools/afterrest.py`) | Several notes of a chord are equally likely, so `answer` waits. Before, the old name still stood there and often fitted, by chance |
+| M12 | **A hum or a fan that begins while strings are played may be shown after them** (since 0.3.1), in "strong" as well | made scenes: a hum on a harmonic of one of the last strings, begun after the first stroke, 14 of 14 (0.3.1-dev5: 4); a fan that begins within a second after a stopped note. A hum that was there before the playing, steady or beating: 0 of 92 (0.3.1-dev5: 10) | `resume` takes it for a string: it began when strings began, and it still sounds. In the owner's own room, with its hum of 66.7 Hz, something else stood for 0.3 of 347 s after short notes (0.3.1-dev5: 2.6). `short/tools/hums.py`, `noisy.py`, `ownshort.py` on the owner's computer |
+| M13 | A chord struck 0.2 to 1 s after a damped one is named late (since 0.3.1) | real accompaniment: named rightly in 68 % of its time, 75 with 0.3.1-dev5; a wrong name 10 %, 15; never named rightly 8 of 98 such strokes, 4 (`short/tools/afterrest.py`) | Several notes of a chord are equally likely, so `answer` waits. Before, the old name still stood there and often fitted, by chance |
 
 **The patch for M2**, [ideas/m2-short-first-look.diff](ideas/m2-short-first-look.diff), made on 2026-12-27, not in the app (`patch -p1` inside a copy of `cpp`, 14 lines more, 6 fewer). A look of 55 to 80 ms may answer already if it holds at least 40 periods of the note and is surer than usual (0.90 instead of 0.70). Such a look counts for itself, because looks of different length do not add up.
 

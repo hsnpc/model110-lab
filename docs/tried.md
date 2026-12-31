@@ -488,7 +488,7 @@ Code: Mono 1,291 to 1,339 lines (51 more, 3 fewer); the screen 3 more, 9 fewer. 
 
 **What to learn from it.** Sets and scenes hold what went wrong before, not what a new rule can do wrong. The first form passed every one of them. Before a rule goes into the app, somebody who did not make it has to think up sounds against that very rule, and again after it was mended: the second attack found the standstill and the fan.
 
-## Mono: short notes and damped chords go as well, and what still sounds comes back (2026-12-31, 0.3.1-dev6)
+## Mono: short notes and damped chords go as well, and what still sounds comes back (2026-12-31, 0.3.1)
 
 The owner asked to mend what dev5 had left: notes stopped within half a second of their stroke, and chords of an accompaniment that are strummed and damped again and again, still stood for 0.8 s. **One cause.** `PitchMeter::stopped` wanted 10 hops in which the note rings, 12 in which it falls and 9 in which it stays away, all after its adoption: 0.74 s. In real accompaniment the last stroke lies 0.10 to 0.50 s before the end (0.23 in the middle), and a very short note is adopted only after it has ended.
 
@@ -500,7 +500,7 @@ What changed, all in the engine:
 - **What was there before the note is not left of it.** `under_` is the quietest of the three seconds before its first stroke, a hum that was shown as a note included. A harmonic as loud as that (0.7 to 1.5 times) is not counted as standing; it may be hidden, as by noise, but does not hold the note.
 - **When a note was stopped, what still sounds may take its place** (`resume`). Until now nothing could begin that was not new in the last second, so a string that rang on under a knock, a voice or a stopped note stayed dark until its next stroke. For a second after a stop the last 0.27 s are compared with the loudest of the three seconds **before that note began**; where the last four strings struck have harmonics, with what stood there before *them*. What comes up may be five times softer than the note at its loudest, and 20 dB more after a second; another string that rings on as loud as before may be as soft as it likes. It may be the same note: then the decision is taken back. In "strong" this replaces the allowance of dev5.
 
-| Median; 9 in 10, from the end to the last report of the engine | dev5 | dev6 |
+| Median; 9 in 10, from the end to the last report of the engine | dev5 | 0.3.1 |
 |---|---|---|
 | 60 scenes a kind: a note cut off 0.08 to 0.6 s after its stroke | 0.79; 0.96 s | **0.40; 0.50** |
 | the same, damped by the hand, a soft rest rings on | 0.79; 1.33 | **0.39; 0.62** |
@@ -512,7 +512,7 @@ What changed, all in the engine:
 | short notes laid into the owner's own room; something else (its hum) stands, of 347 s | 0.77; 1.14, 2.6 s | **0.45; 0.98**, 0.3 s |
 | on the screen, the last of some short notes | 1.0 to 1.2 s | **0.73** |
 
-| What still sounds, and what does not | dev5 | dev6 |
+| What still sounds, and what does not | dev5 | 0.3.1 |
 |---|---|---|
 | ordinary playing in a room that hums (`ordinary9.py`: guitar, ukulele, voice, bow, scales, strums), 252 damped sounds: how many stand for more than a second, standard; "strong" | 39; 6 | **2; 1** |
 | a string under one to three louder ones that are struck and damped over it: shown afterwards | 2 % of the time | **75** |

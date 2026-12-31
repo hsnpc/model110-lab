@@ -40,30 +40,30 @@ For real playing (`gsdev`, `gsseal`, `techseal`) the truth was measured in the s
 
 `python -m lab.poly clips <name> <set>` lists the clips in which most goes wrong; with the name of a clip added it prints its strokes and everything that is missed or false in it. The results lie in `DATA/poly/out/<name>/<set>.txt` (and `<name>.preset`), a line for each clip: its name, then for every hop `samples heard@centre of the look:hertz~sure/...`; `~` at the end of a tone: its pitch is not known; hertz below 0: so says the string with this target; `-`: nothing.
 
-## Baseline (0.3.0)
+## Baseline (0.3.1)
 
-missed / false (cost), first light in ms. The presets give the figures of 0.2.1 to the last digit. In Chromatic the mean cost of the 14 sets that 0.2.1 was measured with went from 14.5 to 12.4, and only `techseal` became worse (5.1 to 5.5); the figures of 0.2.1 are in the history of `baseline/`. `stopped`, `tuned`, `picked` and `new_picked` are in the baseline since 0.3.0.
+missed / false (cost), first light in ms. Against 0.3.0 the mean cost of the 18 sets in Chromatic went from 11.6 to 8.8, that of the 12 as a preset from 9.5 to 6.8. Worse: `pegs` in Chromatic (7.8 to 8.8, false 2.6 to 4.8: strings that are turned, open.md C28), and `hands` as a preset by 0.1. The figures of 0.3.0 and 0.2.1 are in the history of `baseline/`. `stopped`, `tuned`, `picked` and `new_picked` are in the baseline since 0.3.0.
 
 | | Chromatic | as a preset |
 |---|---|---|
-| sums | 9.6 / 2.5 (12.1) 145 | 1.7 / 3.4 (5.1) 134 |
-| sessions | 7.4 / 1.2 (8.6) 110 | 5.2 / 4.3 (9.5) 81 |
-| plays | 3.7 / 1.9 (5.6) 22 | |
-| hands | 7.0 / 2.4 (9.4) 147 | 1.5 / 1.2 (2.7) 132 |
-| bells | 20.2 / 2.2 (22.4) 211 | 6.0 / 3.4 (9.4) 147 |
-| pegs | 5.3 / 2.6 (7.8) 112 | 14.4 / 4.9 (19.3) 117 |
-| middle | 28.4 / 0.9 (29.3) 100 | 23.5 / 4.1 (27.6) 93 |
-| stopped | 6.7 / 3.5 (10.2) 109 | 2.2 / 8.5 (10.7) 112 |
-| tuned | 5.9 / 2.9 (8.8) 131 | 2.0 / 4.4 (6.4) 130 |
-| picked | 4.3 / 1.0 (5.3) 92 | 2.8 / 3.5 (6.3) 24 |
-| new_sums | 13.8 / 2.6 (16.3) 160 | 2.5 / 2.1 (4.6) 144 |
-| new_sessions | 11.8 / 3.0 (14.9) 114 | 2.3 / 3.2 (5.5) 105 |
-| new_plays | 9.0 / 3.1 (12.2) 111 | |
-| new_picked | 9.3 / 0.8 (10.1) 103 | 5.2 / 2.0 (7.2) 81 |
-| gsdev | 7.7 / 3.8 (11.6) 106 | |
-| gsseal | 4.9 / 5.2 (10.0) 96 | |
-| techseal | 2.7 / 2.8 (5.5) 116 | |
-| ustrum | 6.6 / 1.6 (8.1) 149 | |
+| sums | 6.7 / 2.8 (9.5) 122 | 2.0 / 1.7 (3.7) 112 |
+| sessions | 6.0 / 1.4 (7.4) 102 | 2.9 / 1.0 (3.8) 76 |
+| plays | 2.3 / 2.1 (4.5) 20 | |
+| hands | 4.3 / 2.3 (6.6) 117 | 1.7 / 1.1 (2.8) 108 |
+| bells | 17.9 / 3.1 (21.0) 152 | 6.3 / 1.2 (7.5) 129 |
+| pegs | 4.0 / 4.8 (8.8) 105 | 14.2 / 2.1 (16.4) 89 |
+| middle | 19.4 / 1.1 (20.5) 78 | 16.5 / 2.8 (19.3) 74 |
+| stopped | 3.7 / 3.3 (7.1) 106 | 2.4 / 4.1 (6.5) 101 |
+| tuned | 3.6 / 2.9 (6.5) 112 | 1.8 / 1.1 (2.8) 107 |
+| picked | 3.6 / 1.1 (4.7) 74 | 1.6 / 1.8 (3.4) 72 |
+| new_sums | 11.1 / 1.7 (12.7) 129 | 2.9 / 1.3 (4.2) 121 |
+| new_sessions | 7.4 / 3.5 (10.9) 108 | 2.4 / 2.0 (4.4) 97 |
+| new_plays | 6.8 / 2.6 (9.4) 93 | |
+| new_picked | 7.3 / 1.5 (8.8) 99 | 5.3 / 1.9 (7.1) 90 |
+| gsdev | 5.5 / 1.9 (7.4) 101 | |
+| gsseal | 3.9 / 2.7 (6.6) 90 | |
+| techseal | 2.1 / 2.0 (4.1) 95 | |
+| ustrum | 1.5 / 0.3 (1.8) 82 | |
 
 The two columns cannot be compared line by line: a preset is asked only about passages in which nothing but its own strings sounds. In `pegs` many strings are turned further than the 120 cents in which a preset looks for them.
 

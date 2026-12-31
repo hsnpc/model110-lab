@@ -33,9 +33,9 @@
 
 ## Versions
 
-- **The number follows what users notice.** Something they can newly do, or a clearly different experience, raises the middle number (0.4.0). Better accuracy, polish and repairs raise the last one (0.3.1). Say which number you would take and why **before** you set it; the owner decides.
-- `versionCode` rises only with a release. 0.3.0 has 24, the next release 25. Development builds keep the code of the last release.
-- Development versions are called 0.3.1-dev1, -dev2 and so on. The count begins again after each release. Changes to screens alone keep the number.
+- **The number follows what users notice.** Something they can newly do, or a clearly different experience, raises the middle number (0.4.0). Better accuracy, polish and repairs raise the last one (0.3.2). Say which number you would take and why **before** you set it; the owner decides.
+- `versionCode` rises only with a release. 0.3.1 has 25, the next release 26. Development builds keep the code of the last release.
+- Development versions are called 0.3.2-dev1, -dev2 and so on. The count begins again after each release. Changes to screens alone keep the number.
 - The version history inside the app (`res/values*/strings.xml`) gets a few short lines in Korean and English, in the words of a user, not of a programmer.
 - Release notes for the Play Store: Korean and English, short.
 
